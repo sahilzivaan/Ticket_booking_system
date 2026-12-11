@@ -113,6 +113,8 @@ export default function AdminEventsPage() {
   const [formData, setFormData] = useState(EMPTY_EVENT_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [additionalSeats, setAdditionalSeats] = useState('25');
+  const [seatsError, setSeatsError] = useState('');
+  const [addingSeats, setAddingSeats] = useState(false);
 
   const stats = useMemo(() => {
     const totalEvents = events.length;
@@ -165,6 +167,7 @@ export default function AdminEventsPage() {
   const openSeatsModal = (ev) => {
     setSeatsTarget(ev);
     setAdditionalSeats('25');
+    setSeatsError('');
   };
 
   const validateForm = () => {
@@ -188,12 +191,25 @@ export default function AdminEventsPage() {
     }
   };
 
-  const handleAddSeatsSubmit = (e) => {
+  const handleAddSeatsSubmit = async (e) => {
     e.preventDefault();
+    if (!seatsTarget || addingSeats) return;
     const count = Number(additionalSeats);
-    if (!seatsTarget || !count || count <= 0) return;
-    addSeats(seatsTarget.id, count);
-    setSeatsTarget(null);
+    if (!Number.isInteger(count) || count < 1) {
+      setSeatsError('Please enter a whole number of at least 1 seat.');
+      return;
+    }
+
+    setSeatsError('');
+    setAddingSeats(true);
+    const result = await addSeats(seatsTarget.id, count);
+    setAddingSeats(false);
+
+    if (result?.ok) {
+      setSeatsTarget(null);
+    } else if (result?.message) {
+      setSeatsError(result.message);
+    }
   };
 
   const handleDeleteConfirm = () => {
@@ -773,72 +789,108 @@ export default function AdminEventsPage() {
       {/* 2. Add Seats Modal */}
       <Modal
         isOpen={Boolean(seatsTarget)}
-        onClose={() => setSeatsTarget(null)}
+        onClose={() => {
+          if (!addingSeats) {
+            setSeatsTarget(null);
+          }
+        }}
         title="Add Seat Inventory"
         subtitle={seatsTarget?.name}
         maxWidth="max-w-md"
       >
-        {seatsTarget && (
-          <form onSubmit={handleAddSeatsSubmit} className="space-y-5">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                Current Available Seats
-              </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
-                {seatsTarget.availableSeats}{' '}
-                <span className="text-sm font-normal text-slate-500">
-                  / {seatsTarget.totalSeats} total
-                </span>
-              </p>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-                Additional Seats to Add
-              </label>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={additionalSeats}
-                onChange={(e) => setAdditionalSeats(e.target.value)}
-                className={inputClass}
-              />
-              <div className="mt-2.5 flex items-center gap-2">
-                {[25, 50, 100].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setAdditionalSeats(String(preset))}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                      Number(additionalSeats) === preset
-                        ? 'border-teal-200 bg-teal-50 text-teal-700'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                    }`}
-                  >
-                    +{preset}
-                  </button>
-                ))}
+        {seatsTarget && (() => {
+          const parsedCount = Number(additionalSeats);
+          const hasValidPreview = Number.isInteger(parsedCount) && parsedCount >= 1;
+          return (
+            <form onSubmit={handleAddSeatsSubmit} className="space-y-5">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                  Current Available Seats
+                </p>
+                <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                  <p className="text-2xl font-bold text-slate-900">
+                    {seatsTarget.availableSeats}{' '}
+                    <span className="text-sm font-normal text-slate-500">
+                      / {seatsTarget.totalSeats} total
+                    </span>
+                  </p>
+                  {hasValidPreview && (
+                    <span className="text-xs font-semibold text-teal-700">
+                      → {seatsTarget.availableSeats + parsedCount} /{' '}
+                      {seatsTarget.totalSeats + parsedCount}
+                    </span>
+                  )}
+                </div>
+                {seatsTarget.status === 'Sold Out' && (
+                  <p className="mt-1.5 text-xs text-teal-700">
+                    Adding seats will reopen this Sold Out event as Upcoming.
+                  </p>
+                )}
               </div>
-            </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
-              <button
-                type="button"
-                onClick={() => setSeatsTarget(null)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-lg gradient-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
-              >
-                Confirm Seats
-              </button>
-            </div>
-          </form>
-        )}
+              <div>
+                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
+                  Additional Seats to Add
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={additionalSeats}
+                  onChange={(e) => {
+                    setAdditionalSeats(e.target.value);
+                    if (seatsError) setSeatsError('');
+                  }}
+                  disabled={addingSeats}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 disabled:cursor-not-allowed disabled:bg-slate-50"
+                />
+                {seatsError && (
+                  <p className="mt-1.5 text-xs font-medium text-rose-600">
+                    {seatsError}
+                  </p>
+                )}
+                <div className="mt-2.5 flex items-center gap-2">
+                  {[25, 50, 100].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      disabled={addingSeats}
+                      onClick={() => {
+                        setAdditionalSeats(String(preset));
+                        if (seatsError) setSeatsError('');
+                      }}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
+                        Number(additionalSeats) === preset
+                          ? 'border-teal-200 bg-teal-50 text-teal-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                      }`}
+                    >
+                      +{preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+                <button
+                  type="button"
+                  disabled={addingSeats}
+                  onClick={() => setSeatsTarget(null)}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={addingSeats}
+                  className="inline-flex items-center gap-2 rounded-lg gradient-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {addingSeats ? 'Adding...' : 'Confirm Seats'}
+                </button>
+              </div>
+            </form>
+          );
+        })()}
       </Modal>
 
       {/* 4. Delete Confirmation Modal */}

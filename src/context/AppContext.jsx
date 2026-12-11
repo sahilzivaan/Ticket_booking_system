@@ -509,22 +509,54 @@ export function AppProvider({ children }) {
   );
 
   const addSeats = useCallback(
-    (eventId, additionalSeats) => {
+    async (eventId, additionalSeats) => {
       const count = Number(additionalSeats);
-      if (!count || count <= 0) return;
-      setEvents((prev) =>
-        prev.map((ev) => {
-          if (ev.id !== eventId) return ev;
-          const newAvail = ev.availableSeats + count;
-          return {
-            ...ev,
-            totalSeats: ev.totalSeats + count,
-            availableSeats: newAvail,
-            status: ev.status === 'Sold Out' && newAvail > 0 ? 'Upcoming' : ev.status,
-          };
-        })
-      );
-      showToast(`Added ${count} seats successfully!`, 'success');
+      if (!Number.isInteger(count) || count < 1) {
+        const message = 'Seats to add must be a whole number of at least 1.';
+        showToast(message, 'error');
+        return { ok: false, message, errors: { seats: message } };
+      }
+
+      const token = localStorage.getItem('pulsestage_token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      try {
+        const response = await fetch(
+          `/api/events/${encodeURIComponent(eventId)}/add-seats`,
+          {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ seats: count }),
+          }
+        );
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = data.message || 'Failed to add seats.';
+          showToast(message, 'error');
+          return { ok: false, message, errors: data.errors || {} };
+        }
+
+        const savedEvent = data.event;
+        if (savedEvent) {
+          setEvents((prev) =>
+            prev.map((ev) => (ev.id === eventId ? savedEvent : ev))
+          );
+        }
+
+        showToast(
+          data.message || `Added ${count} seat${count > 1 ? 's' : ''} successfully!`,
+          'success'
+        );
+        return { ok: true, event: savedEvent };
+      } catch {
+        const message = 'Unable to reach the server. Please try again.';
+        showToast(message, 'error');
+        return { ok: false, message, errors: {} };
+      }
     },
     [showToast]
   );

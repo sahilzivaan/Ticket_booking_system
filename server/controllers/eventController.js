@@ -608,3 +608,56 @@ export async function bookEvent(req, res, next) {
     return next(error);
   }
 }
+
+/**
+ * POST /api/events/:id/add-seats
+ * Atomically adds seats to an event's `totalSeats` and `availableSeats` (Admin only).
+ * Reopens a 'Sold Out' event to 'Upcoming' when available seats become positive.
+ */
+export async function addSeats(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid event ID.' });
+    }
+
+    const rawSeats = req.body?.seats;
+    const hasSeats =
+      rawSeats !== undefined && rawSeats !== null && rawSeats !== '';
+    const seats = hasSeats ? Number(rawSeats) : NaN;
+
+    if (!hasSeats || !Number.isInteger(seats) || seats < 1) {
+      const message = 'Seats to add must be a whole number of at least 1.';
+      return res.status(400).json({
+        message,
+        errors: { seats: message },
+      });
+    }
+
+    let updatedEvent = await Event.findByIdAndUpdate(
+      id,
+      { $inc: { totalSeats: seats, availableSeats: seats } },
+      { returnDocument: 'after' }
+    );
+
+    if (!updatedEvent) {
+      return res.status(404).json({ message: 'Event not found.' });
+    }
+
+    if (updatedEvent.status === 'Sold Out' && updatedEvent.availableSeats > 0) {
+      updatedEvent =
+        (await Event.findByIdAndUpdate(
+          id,
+          { $set: { status: 'Upcoming' } },
+          { returnDocument: 'after' }
+        )) || updatedEvent;
+    }
+
+    return res.json({
+      message: `Added ${seats} seat${seats > 1 ? 's' : ''} to ${updatedEvent.name}.`,
+      event: sanitizeEvent(updatedEvent),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
