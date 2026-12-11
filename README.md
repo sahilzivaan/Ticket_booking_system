@@ -28,3 +28,36 @@ This entire project—**PulseStage** (Event Ticket Booking System)—was built t
 
 ### Reflection on Workflow Impact
 Using Antigravity significantly accelerated development from initial setup to a full-stack, responsive application. It allowed rapid iteration on UI/UX feedback, immediate root-cause debugging across frontend and backend layers, and consistent code quality checks—while I reviewed, tested, and guided every feature and layout decision.
+
+## Getting Started & Demo Credentials
+
+### Prerequisites
+- **Node.js** (v18+ recommended)
+- **MongoDB** running locally (or a MongoDB connection string)
+
+### Setup Instructions
+1. **Clone or extract** the project and open a terminal in the project root.
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+3. **Configure environment variables**:
+   Create a `.env` file in the project root (or copy `.env.example`) with:
+   ```env
+   MONGODB_URI=mongodb://127.0.0.1:27017/pulsestage
+   ```
+4. **Seed the database** (creates default users, events, and bookings):
+   ```bash
+   npm run db:seed
+   ```
+   *(To reset and re-seed fresh data, run `npm run db:seed -- --reset`.)*
+5. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
+
+### Seeded Account Credentials
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@pulsestage.io` | `demo1234` |
+| **Demo User** | `alex@pulsestage.io` | `demo1234` |
