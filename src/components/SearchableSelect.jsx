@@ -8,6 +8,8 @@ export default function SearchableSelect({
   placeholder = 'Select an option...',
   label,
   className = '',
+  menuPlacement = 'bottom',
+  compact = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -157,7 +159,9 @@ export default function SearchableSelect({
         aria-controls={listboxId}
         aria-activedescendant={activeOptionId}
         onClick={() => (isOpen ? setIsOpen(false) : openDropdown())}
-        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm rounded-lg bg-white border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 ${
+        className={`w-full flex items-center justify-between gap-2 ${
+          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2.5 text-sm'
+        } rounded-lg bg-white border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 cursor-pointer ${
           isOpen
             ? 'border-teal-500 text-slate-900'
             : 'border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-50'
@@ -178,7 +182,11 @@ export default function SearchableSelect({
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 z-50 mt-1.5 w-full max-w-[calc(100vw-2rem)] rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm overflow-hidden">
+        <div
+          className={`absolute left-0 z-50 ${
+            menuPlacement === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          } w-full min-w-[140px] max-w-[calc(100vw-2rem)] rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm overflow-hidden`}
+        >
           <div className="p-2 border-b border-slate-200/80 bg-slate-50">
             <div className="relative flex items-center">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />

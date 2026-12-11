@@ -27,6 +27,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, CATEGORY_STYLES } from '../data/mockData';
 import SearchableSelect from '../components/SearchableSelect';
+import DataTable from '../components/DataTable';
 import AdminEventFormFields, {
   EMPTY_EVENT_FORM,
   validateEventForm,
@@ -40,6 +41,8 @@ const STATUS_BADGE_STYLES = {
   Upcoming: 'bg-sky-50 text-sky-700 border-sky-200',
   'Sold Out': 'bg-slate-100 text-slate-600 border-slate-200',
 };
+
+const BOOKING_STATUS_OPTIONS = ['All', 'Confirmed', 'Cancelled'];
 
 function Modal({ isOpen, onClose, title, subtitle, maxWidth = 'max-w-2xl', children }) {
   useBodyScrollLock(isOpen);
@@ -107,6 +110,8 @@ export default function AdminEventsPage() {
   useBodyScrollLock(mobileMenuOpen);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [bookingSearchQuery, setBookingSearchQuery] = useState('');
+  const [bookingStatusFilter, setBookingStatusFilter] = useState('All');
 
   // Modals state
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -154,6 +159,22 @@ export default function AdminEventsPage() {
       return matchesCat && matchesSearch;
     });
   }, [events, searchQuery, categoryFilter]);
+
+  const filteredBookings = useMemo(() => {
+    const q = bookingSearchQuery.trim().toLowerCase();
+    return bookings.filter((bk) => {
+      const matchesStatus =
+        bookingStatusFilter === 'All' || bk.status === bookingStatusFilter;
+      const matchesSearch =
+        !q ||
+        String(bk.id || '').toLowerCase().includes(q) ||
+        String(bk.eventName || '').toLowerCase().includes(q) ||
+        String(bk.eventCode || '').toLowerCase().includes(q) ||
+        String(bk.customerName || '').toLowerCase().includes(q) ||
+        String(bk.customerEmail || '').toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+  }, [bookings, bookingSearchQuery, bookingStatusFilter]);
 
   const openAddModal = () => {
     setFormData({
@@ -227,6 +248,275 @@ export default function AdminEventsPage() {
     logout();
     navigate('/');
   };
+
+  const bookingColumns = useMemo(
+    () => [
+      {
+        key: 'id',
+        label: 'Booking ID',
+        sortable: true,
+        cellClassName: 'whitespace-nowrap font-mono text-xs font-semibold text-slate-700',
+        render: (bk) => bk.id,
+      },
+      {
+        key: 'eventName',
+        label: 'Event',
+        sortable: true,
+        render: (bk) => (
+          <div className="min-w-[160px]">
+            <p className="font-medium text-slate-900">{bk.eventName}</p>
+            <p className="text-xs font-mono text-slate-500">{bk.eventCode}</p>
+          </div>
+        ),
+      },
+      {
+        key: 'customerName',
+        label: 'Attendee',
+        sortable: true,
+        render: (bk) => (
+          <div className="min-w-[160px]">
+            <p className="font-medium text-slate-900">{bk.customerName}</p>
+            <p className="text-xs text-slate-500">{bk.customerEmail}</p>
+          </div>
+        ),
+      },
+      {
+        key: 'eventDate',
+        label: 'Date & Time',
+        sortable: true,
+        sortValue: (bk) => `${bk.eventDate || ''} ${bk.eventTime || ''}`,
+        cellClassName: 'whitespace-nowrap text-slate-700',
+        render: (bk) => (
+          <>
+            <p>{bk.eventDate}</p>
+            <p className="text-xs text-slate-500">{bk.eventTime}</p>
+          </>
+        ),
+      },
+      {
+        key: 'tickets',
+        label: 'Tickets',
+        sortable: true,
+        sortValue: (bk) => Number(bk.tickets) || 0,
+        cellClassName: 'whitespace-nowrap font-medium text-slate-900',
+        render: (bk) => bk.tickets,
+      },
+      {
+        key: 'totalAmount',
+        label: 'Total',
+        sortable: true,
+        sortValue: (bk) => Number(bk.totalAmount) || 0,
+        cellClassName: 'whitespace-nowrap font-semibold text-slate-900',
+        render: (bk) => `$${Number(bk.totalAmount || 0).toLocaleString()}`,
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        sortable: true,
+        align: 'right',
+        cellClassName: 'whitespace-nowrap',
+        render: (bk) => {
+          const isConfirmed = bk.status === 'Confirmed';
+          return (
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                isConfirmed
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : 'border-rose-200 bg-rose-50 text-rose-700'
+              }`}
+            >
+              {isConfirmed ? (
+                <CheckCircle2 className="h-3 w-3" />
+              ) : (
+                <XCircle className="h-3 w-3" />
+              )}
+              {bk.status}
+            </span>
+          );
+        },
+      },
+    ],
+    []
+  );
+
+  const eventColumns = useMemo(
+    () => [
+      {
+        key: 'name',
+        label: 'Event',
+        sortable: true,
+        render: (ev) => (
+          <div className="flex items-center gap-3">
+            <img
+              src={ev.image}
+              alt={ev.name}
+              className="h-11 w-14 shrink-0 rounded-lg border border-stone-200 object-cover"
+            />
+            <div className="min-w-0">
+              <p className="max-w-[175px] truncate font-semibold text-slate-900" title={ev.name}>
+                {ev.name}
+              </p>
+              <p className="font-mono text-[11px] text-slate-500">{ev.code}</p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'category',
+        label: 'Category',
+        sortable: true,
+        cellClassName: 'whitespace-nowrap',
+        render: (ev) => {
+          const categoryClass =
+            CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other;
+          return (
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${categoryClass}`}
+            >
+              {ev.category}
+            </span>
+          );
+        },
+      },
+      {
+        key: 'venue',
+        label: 'Venue',
+        sortable: true,
+        cellClassName: 'max-w-[160px] truncate text-xs text-slate-600',
+        render: (ev) => <span title={ev.venue}>{ev.venue}</span>,
+      },
+      {
+        key: 'date',
+        label: 'Date & Time',
+        sortable: true,
+        sortValue: (ev) => `${ev.date || ''} ${ev.time || ''}`,
+        cellClassName: 'whitespace-nowrap text-xs text-slate-700',
+        render: (ev) => (
+          <>
+            <div className="font-medium text-slate-900">{ev.date}</div>
+            <div className="text-slate-500">{ev.time}</div>
+          </>
+        ),
+      },
+      {
+        key: 'price',
+        label: 'Price',
+        sortable: true,
+        sortValue: (ev) => Number(ev.price) || 0,
+        cellClassName: 'whitespace-nowrap font-bold text-slate-900',
+        render: (ev) => `$${ev.price}`,
+      },
+      {
+        key: 'availableSeats',
+        label: 'Seats',
+        sortable: true,
+        sortValue: (ev) => Number(ev.availableSeats) || 0,
+        cellClassName: 'whitespace-nowrap',
+        render: (ev) => {
+          const seatPct =
+            ev.totalSeats > 0
+              ? Math.round((ev.availableSeats / ev.totalSeats) * 100)
+              : 0;
+          return (
+            <>
+              <div className="text-xs font-medium text-slate-900">
+                {ev.availableSeats}{' '}
+                <span className="font-normal text-slate-500">
+                  / {ev.totalSeats}
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className={`h-full rounded-full ${
+                    ev.availableSeats === 0
+                      ? 'bg-rose-400'
+                      : 'gradient-primary'
+                  }`}
+                  style={{ width: `${seatPct}%` }}
+                />
+              </div>
+            </>
+          );
+        },
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        sortable: true,
+        cellClassName: 'whitespace-nowrap',
+        render: (ev) => {
+          const statusClass =
+            STATUS_BADGE_STYLES[ev.status] || STATUS_BADGE_STYLES.Upcoming;
+          return (
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusClass}`}
+            >
+              {ev.status}
+            </span>
+          );
+        },
+      },
+      {
+        key: 'actions',
+        label: 'Actions',
+        align: 'right',
+        sortable: false,
+        cellClassName: 'whitespace-nowrap',
+        render: (ev) => (
+          <div className="inline-flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setViewTarget(ev)}
+              title="View Event"
+              aria-label={`View ${ev.name}`}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-sky-700 transition-colors hover:bg-sky-100 cursor-pointer"
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/admin/events/${ev.id}/edit`)}
+              title="Edit Event"
+              aria-label={`Edit ${ev.name}`}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => openSeatsModal(ev)}
+              title="Add Seats"
+              aria-label={`Add seats for ${ev.name}`}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-700 transition-colors hover:bg-teal-100 cursor-pointer"
+            >
+              <Armchair className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                const confirmed = await showConfirmDialog({
+                  title: 'Delete this event?',
+                  text: `"${ev.name}" (${ev.code}) will be permanently removed from the catalog.`,
+                  confirmButtonText: 'Yes, Delete Event',
+                  cancelButtonText: 'Cancel',
+                  danger: true,
+                });
+                if (confirmed) {
+                  deleteEvent(ev.id);
+                }
+              }}
+              title="Delete Event"
+              aria-label={`Delete ${ev.name}`}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [deleteEvent, navigate]
+  );
 
   const sidebarItems = [
     {
@@ -488,497 +778,369 @@ export default function AdminEventsPage() {
 
           {activeTab === 'bookings' ? (
             /* User Bookings Tab View */
-            <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-              <div className="border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4">
-                <h2 className="text-base font-semibold text-slate-900">
-                  All User Bookings
-                </h2>
-              </div>
-
-              {/* Mobile Bookings Cards */}
-              <div className="divide-y divide-slate-200/80 md:hidden">
-                {bookings.length === 0 ? (
-                  <div className="px-4 py-10 text-center text-sm text-slate-500">
-                    No customer bookings found.
+            <section className="space-y-4">
+              <DataTable
+                columns={bookingColumns}
+                data={filteredBookings}
+                keyExtractor={(bk) => bk.id}
+                itemLabel="bookings"
+                tableMinWidth="min-w-[920px]"
+                resetPageKey={`${bookingSearchQuery}|${bookingStatusFilter}`}
+                header={
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-base font-semibold text-slate-900">
+                        All User Bookings
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Track ticket reservations, attendee details, and payment totals.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                      {filteredBookings.length} total
+                    </span>
                   </div>
-                ) : (
-                  bookings.map((bk) => {
-                    const isConfirmed = bk.status === 'Confirmed';
-                    return (
-                      <div key={bk.id} className="p-4 space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-semibold text-slate-700">
-                            {bk.id}
-                          </span>
-                          <span
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                              isConfirmed
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                : 'border-rose-200 bg-rose-50 text-rose-700'
-                            }`}
+                }
+                toolbar={
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative flex-1 min-w-0">
+                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        value={bookingSearchQuery}
+                        onChange={(e) => setBookingSearchQuery(e.target.value)}
+                        placeholder="Search by booking ID, event, or attendee..."
+                        className="w-full min-w-0 rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                      />
+                    </div>
+                    <div className="w-full sm:w-48 shrink-0">
+                      <SearchableSelect
+                        options={BOOKING_STATUS_OPTIONS}
+                        value={bookingStatusFilter}
+                        onChange={setBookingStatusFilter}
+                        placeholder="Filter by status"
+                      />
+                    </div>
+                  </div>
+                }
+                emptyState={
+                  bookings.length === 0
+                    ? {
+                        icon: Ticket,
+                        title: 'No customer bookings yet',
+                        description:
+                          'When attendees reserve tickets for your events, their booking ID, event details, and payment status will appear here.',
+                      }
+                    : {
+                        icon: Search,
+                        title: 'No bookings match your filters',
+                        description:
+                          'Try adjusting your search query or status filter to locate the booking you are looking for.',
+                        action: (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBookingSearchQuery('');
+                              setBookingStatusFilter('All');
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
                           >
-                            {isConfirmed ? (
-                              <CheckCircle2 className="h-3 w-3" />
-                            ) : (
-                              <XCircle className="h-3 w-3" />
-                            )}
-                            {bk.status}
-                          </span>
-                        </div>
+                            Clear Filters
+                          </button>
+                        ),
+                      }
+                }
+                renderMobileCard={(bk) => {
+                  const isConfirmed = bk.status === 'Confirmed';
+                  return (
+                    <div className="p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold text-slate-700">
+                          {bk.id}
+                        </span>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                            isConfirmed
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              : 'border-rose-200 bg-rose-50 text-rose-700'
+                          }`}
+                        >
+                          {isConfirmed ? (
+                            <CheckCircle2 className="h-3 w-3" />
+                          ) : (
+                            <XCircle className="h-3 w-3" />
+                          )}
+                          {bk.status}
+                        </span>
+                      </div>
 
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-900 break-words">
+                          {bk.eventName}
+                        </p>
+                        <p className="text-xs font-mono text-slate-500">
+                          {bk.eventCode}
+                        </p>
+                      </div>
+
+                      <div className="min-w-0 text-xs">
+                        <p className="font-medium text-slate-900 break-words">
+                          {bk.customerName}
+                        </p>
+                        <p className="text-slate-500 break-all">
+                          {bk.customerEmail}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2.5 text-xs">
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 break-words">
-                            {bk.eventName}
+                          <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                            Date
                           </p>
-                          <p className="text-xs font-mono text-slate-500">
-                            {bk.eventCode}
-                          </p>
+                          <p className="font-medium text-slate-800">{bk.eventDate}</p>
+                          <p className="text-slate-500">{bk.eventTime}</p>
                         </div>
-
-                        <div className="min-w-0 text-xs">
-                          <p className="font-medium text-slate-900 break-words">
-                            {bk.customerName}
+                        <div>
+                          <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                            Tickets
                           </p>
-                          <p className="text-slate-500 break-all">
-                            {bk.customerEmail}
-                          </p>
+                          <p className="font-semibold text-slate-900">{bk.tickets}</p>
                         </div>
-
-                        <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2.5 text-xs">
-                          <div className="min-w-0">
-                            <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                              Date
-                            </p>
-                            <p className="font-medium text-slate-800">{bk.eventDate}</p>
-                            <p className="text-slate-500">{bk.eventTime}</p>
-                          </div>
-                          <div>
-                            <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                              Tickets
-                            </p>
-                            <p className="font-semibold text-slate-900">{bk.tickets}</p>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                              Total
-                            </p>
-                            <p className="font-semibold text-slate-900">
-                              ${bk.totalAmount.toLocaleString()}
-                            </p>
-                          </div>
+                        <div className="text-right">
+                          <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                            Total
+                          </p>
+                          <p className="font-semibold text-slate-900">
+                            ${Number(bk.totalAmount || 0).toLocaleString()}
+                          </p>
                         </div>
                       </div>
-                    );
-                  })
-                )}
-              </div>
-
-              {/* Desktop / Tablet Bookings Table */}
-              <div className="hidden md:block overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium uppercase tracking-wider text-slate-600">
-                    <tr>
-                      <th className="px-6 py-3.5">Booking ID</th>
-                      <th className="px-6 py-3.5">Event</th>
-                      <th className="px-6 py-3.5">Attendee</th>
-                      <th className="px-6 py-3.5">Date &amp; Time</th>
-                      <th className="px-6 py-3.5">Tickets</th>
-                      <th className="px-6 py-3.5">Total</th>
-                      <th className="px-6 py-3.5">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/80">
-                    {bookings.map((bk) => {
-                      const isConfirmed = bk.status === 'Confirmed';
-                      return (
-                        <tr
-                          key={bk.id}
-                          className="transition-colors hover:bg-slate-50/80"
-                        >
-                          <td className="whitespace-nowrap px-6 py-4 font-mono text-xs font-semibold text-slate-700">
-                            {bk.id}
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="font-medium text-slate-900">
-                              {bk.eventName}
-                            </p>
-                            <p className="text-xs font-mono text-slate-500">
-                              {bk.eventCode}
-                            </p>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="font-medium text-slate-900">
-                              {bk.customerName}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {bk.customerEmail}
-                            </p>
-                          </td>
-                          <td className="whitespace-nowrap px-6 py-4 text-slate-700">
-                            <p>{bk.eventDate}</p>
-                            <p className="text-xs text-slate-500">
-                              {bk.eventTime}
-                            </p>
-                          </td>
-                          <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
-                            {bk.tickets}
-                          </td>
-                          <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">
-                            ${bk.totalAmount.toLocaleString()}
-                          </td>
-                          <td className="whitespace-nowrap px-6 py-4">
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                                isConfirmed
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                  : 'border-rose-200 bg-rose-50 text-rose-700'
-                              }`}
-                            >
-                              {isConfirmed ? (
-                                <CheckCircle2 className="h-3 w-3" />
-                              ) : (
-                                <XCircle className="h-3 w-3" />
-                              )}
-                              {bk.status}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                    </div>
+                  );
+                }}
+              />
             </section>
           ) : (
             /* Overview / Manage Events View */
             <section className="space-y-4">
-              {/* Filter Bar */}
-              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <div className="relative flex-1 min-w-0">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search events by name, code, or venue..."
-                    className="w-full min-w-0 rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
-                  />
-                </div>
-                <div className="w-full sm:w-56 shrink-0">
-                  <SearchableSelect
-                    options={CATEGORIES}
-                    value={categoryFilter}
-                    onChange={setCategoryFilter}
-                    placeholder="Filter by category"
-                  />
-                </div>
-              </div>
-
-              {/* Events List (Mobile Cards) & Table (Tablet/Desktop) */}
-              <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
-                {/* Mobile Card View */}
-                <div className="divide-y divide-stone-200/70 md:hidden">
-                  {filteredEvents.length === 0 ? (
-                    <div className="px-4 py-10 text-center text-sm text-slate-500">
-                      No events match your current search or category filter.
+              <DataTable
+                columns={eventColumns}
+                data={filteredEvents}
+                keyExtractor={(ev) => ev.id}
+                itemLabel="events"
+                tableMinWidth="min-w-[980px]"
+                rowHoverClassName="hover:bg-teal-50/40"
+                stickyCellHoverClassName="group-hover:bg-teal-50"
+                resetPageKey={`${searchQuery}|${categoryFilter}`}
+                header={
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-base font-semibold text-slate-900">
+                        All Events
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Manage event listings, seat capacity, pricing, and availability.
+                      </p>
                     </div>
-                  ) : (
-                    filteredEvents.map((ev) => {
-                      const categoryClass =
-                        CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other;
-                      const statusClass =
-                        STATUS_BADGE_STYLES[ev.status] ||
-                        STATUS_BADGE_STYLES.Upcoming;
-                      const seatPct =
-                        ev.totalSeats > 0
-                          ? Math.round((ev.availableSeats / ev.totalSeats) * 100)
-                          : 0;
-                      return (
-                        <div key={ev.id} className="p-4 space-y-3.5">
-                          <div className="flex items-start gap-3">
-                            <img
-                              src={ev.image}
-                              alt={ev.name}
-                              className="h-14 w-16 shrink-0 rounded-lg border border-stone-200 object-cover"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-start justify-between gap-1.5">
-                                <p className="font-semibold text-slate-900 break-words">
-                                  {ev.name}
-                                </p>
-                                <span
-                                  className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusClass}`}
-                                >
-                                  {ev.status}
-                                </span>
-                              </div>
-                              <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                                {ev.code}
-                              </p>
-                              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                                <span
-                                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${categoryClass}`}
-                                >
-                                  {ev.category}
-                                </span>
-                              </div>
-                            </div>
+                    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                      {filteredEvents.length} events
+                    </span>
+                  </div>
+                }
+                toolbar={
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative flex-1 min-w-0">
+                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search events by name, code, or venue..."
+                        className="w-full min-w-0 rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                      />
+                    </div>
+                    <div className="w-full sm:w-56 shrink-0">
+                      <SearchableSelect
+                        options={CATEGORIES}
+                        value={categoryFilter}
+                        onChange={setCategoryFilter}
+                        placeholder="Filter by category"
+                      />
+                    </div>
+                  </div>
+                }
+                emptyState={
+                  events.length === 0
+                    ? {
+                        icon: CalendarDays,
+                        title: 'No events in your catalog',
+                        description:
+                          'Create your first event to start managing schedules, ticket pricing, and seat inventory.',
+                        action: (
+                          <button
+                            type="button"
+                            onClick={openAddModal}
+                            className="gradient-primary inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:opacity-95 cursor-pointer"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            Add New Event
+                          </button>
+                        ),
+                      }
+                    : {
+                        icon: Search,
+                        title: 'No events match your filters',
+                        description:
+                          'No events matched your current search query or category filter. Clear your filters to view all events.',
+                        action: (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchQuery('');
+                              setCategoryFilter('All');
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
+                          >
+                            Clear Filters
+                          </button>
+                        ),
+                      }
+                }
+                renderMobileCard={(ev) => {
+                  const categoryClass =
+                    CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other;
+                  const statusClass =
+                    STATUS_BADGE_STYLES[ev.status] ||
+                    STATUS_BADGE_STYLES.Upcoming;
+                  const seatPct =
+                    ev.totalSeats > 0
+                      ? Math.round((ev.availableSeats / ev.totalSeats) * 100)
+                      : 0;
+                  return (
+                    <div className="p-4 space-y-3.5">
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={ev.image}
+                          alt={ev.name}
+                          className="h-14 w-16 shrink-0 rounded-lg border border-stone-200 object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-start justify-between gap-1.5">
+                            <p className="font-semibold text-slate-900 break-words">
+                              {ev.name}
+                            </p>
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusClass}`}
+                            >
+                              {ev.status}
+                            </span>
                           </div>
-
-                          <div className="flex items-start gap-1.5 text-xs text-slate-600">
-                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                            <span className="min-w-0 break-words">{ev.venue}</span>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-stone-200/70 bg-stone-50/70 p-3 text-xs">
-                            <div className="min-w-0">
-                              <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                                Date &amp; Time
-                              </p>
-                              <p className="font-medium text-slate-900">{ev.date}</p>
-                              <p className="text-slate-500">{ev.time}</p>
-                            </div>
-                            <div className="text-right">
-                              <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                                Ticket Price
-                              </p>
-                              <p className="text-sm font-bold text-slate-900">
-                                ${ev.price}
-                              </p>
-                            </div>
-                            <div className="col-span-2 pt-1">
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="text-slate-500">Available Seats</span>
-                                <span className="font-semibold text-slate-900">
-                                  {ev.availableSeats}{' '}
-                                  <span className="font-normal text-slate-500">
-                                    / {ev.totalSeats}
-                                  </span>
-                                </span>
-                              </div>
-                              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
-                                <div
-                                  className={`h-full rounded-full ${
-                                    ev.availableSeats === 0
-                                      ? 'bg-rose-400'
-                                      : 'gradient-primary'
-                                  }`}
-                                  style={{ width: `${seatPct}%` }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2 pt-0.5">
-                            <button
-                              type="button"
-                              onClick={() => setViewTarget(ev)}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100 cursor-pointer"
+                          <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                            {ev.code}
+                          </p>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${categoryClass}`}
                             >
-                              <Eye className="h-3.5 w-3.5" />
-                              View
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openEditPage(ev)}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer"
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openSeatsModal(ev)}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-100 cursor-pointer"
-                            >
-                              <Armchair className="h-3.5 w-3.5" />
-                              Add Seats
-                            </button>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                const confirmed = await showConfirmDialog({
-                                  title: 'Delete this event?',
-                                  text: `"${ev.name}" (${ev.code}) will be permanently removed from the catalog.`,
-                                  confirmButtonText: 'Yes, Delete Event',
-                                  cancelButtonText: 'Cancel',
-                                  danger: true,
-                                });
-                                if (confirmed) {
-                                  deleteEvent(ev.id);
-                                }
-                              }}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              Delete
-                            </button>
+                              {ev.category}
+                            </span>
                           </div>
                         </div>
-                      );
-                    })
-                  )}
-                </div>
+                      </div>
 
-                {/* Desktop / Tablet Table */}
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-stone-200 bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-                      <tr>
-                        <th className="px-4 py-3.5">Event</th>
-                        <th className="px-3 py-3.5">Category</th>
-                        <th className="px-3 py-3.5">Venue</th>
-                        <th className="px-3 py-3.5">Date &amp; Time</th>
-                        <th className="px-3 py-3.5">Price</th>
-                        <th className="px-3 py-3.5">Seats</th>
-                        <th className="px-3 py-3.5">Status</th>
-                        <th className="sticky right-0 bg-stone-50/95 px-4 py-3.5 text-right backdrop-blur-sm">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-200/70">
-                      {filteredEvents.length === 0 ? (
-                        <tr>
-                          <td
-                            colSpan={8}
-                            className="px-6 py-12 text-center text-sm text-slate-500"
-                          >
-                            No events match your current search or category filter.
-                          </td>
-                        </tr>
-                      ) : (
-                        filteredEvents.map((ev) => {
-                          const categoryClass =
-                            CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other;
-                          const statusClass =
-                            STATUS_BADGE_STYLES[ev.status] ||
-                            STATUS_BADGE_STYLES.Upcoming;
-                          const seatPct =
-                            ev.totalSeats > 0
-                              ? Math.round((ev.availableSeats / ev.totalSeats) * 100)
-                              : 0;
-                          return (
-                            <tr
-                              key={ev.id}
-                              className="group transition-colors hover:bg-teal-50/35"
-                            >
-                              <td className="px-4 py-3.5">
-                                <div className="flex items-center gap-3">
-                                  <img
-                                    src={ev.image}
-                                    alt={ev.name}
-                                    className="h-11 w-14 shrink-0 rounded-lg border border-stone-200 object-cover"
-                                  />
-                                  <div className="min-w-0">
-                                    <p className="max-w-[175px] truncate font-semibold text-slate-900">
-                                      {ev.name}
-                                    </p>
-                                    <p className="font-mono text-[11px] text-slate-500">
-                                      {ev.code}
-                                    </p>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="whitespace-nowrap px-3 py-3.5">
-                                <span
-                                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${categoryClass}`}
-                                >
-                                  {ev.category}
-                                </span>
-                              </td>
-                              <td className="max-w-[140px] truncate px-3 py-3.5 text-xs text-slate-600" title={ev.venue}>
-                                {ev.venue}
-                              </td>
-                              <td className="whitespace-nowrap px-3 py-3.5 text-xs text-slate-700">
-                                <div className="font-medium text-slate-900">{ev.date}</div>
-                                <div className="text-slate-500">{ev.time}</div>
-                              </td>
-                              <td className="whitespace-nowrap px-3 py-3.5 font-bold text-slate-900">
-                                ${ev.price}
-                              </td>
-                              <td className="whitespace-nowrap px-3 py-3.5">
-                                <div className="text-xs font-medium text-slate-900">
-                                  {ev.availableSeats}{' '}
-                                  <span className="font-normal text-slate-500">/ {ev.totalSeats}</span>
-                                </div>
-                                <div className="mt-1 h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
-                                  <div
-                                    className={`h-full rounded-full ${
-                                      ev.availableSeats === 0
-                                        ? 'bg-rose-400'
-                                        : 'gradient-primary'
-                                    }`}
-                                    style={{ width: `${seatPct}%` }}
-                                  />
-                                </div>
-                              </td>
-                              <td className="whitespace-nowrap px-3 py-3.5">
-                                <span
-                                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusClass}`}
-                                >
-                                  {ev.status}
-                                </span>
-                              </td>
-                              <td className="sticky right-0 whitespace-nowrap bg-white/95 px-4 py-3.5 text-right backdrop-blur-sm group-hover:bg-teal-50/40">
-                                <div className="inline-flex items-center justify-end gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => setViewTarget(ev)}
-                                    title="View Event"
-                                    aria-label={`View ${ev.name}`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-sky-700 transition-colors hover:bg-sky-100 cursor-pointer"
-                                  >
-                                    <Eye className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => openEditPage(ev)}
-                                    title="Edit Event"
-                                    aria-label={`Edit ${ev.name}`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer"
-                                  >
-                                    <Pencil className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => openSeatsModal(ev)}
-                                    title="Add Seats"
-                                    aria-label={`Add seats for ${ev.name}`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-700 transition-colors hover:bg-teal-100 cursor-pointer"
-                                  >
-                                    <Armchair className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      const confirmed = await showConfirmDialog({
-                                        title: 'Delete this event?',
-                                        text: `"${ev.name}" (${ev.code}) will be permanently removed from the catalog.`,
-                                        confirmButtonText: 'Yes, Delete Event',
-                                        cancelButtonText: 'Cancel',
-                                        danger: true,
-                                      });
-                                      if (confirmed) {
-                                        deleteEvent(ev.id);
-                                      }
-                                    }}
-                                    title="Delete Event"
-                                    aria-label={`Delete ${ev.name}`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+                      <div className="flex items-start gap-1.5 text-xs text-slate-600">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <span className="min-w-0 break-words">{ev.venue}</span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-stone-200/70 bg-stone-50/70 p-3 text-xs">
+                        <div className="min-w-0">
+                          <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                            Date &amp; Time
+                          </p>
+                          <p className="font-medium text-slate-900">{ev.date}</p>
+                          <p className="text-slate-500">{ev.time}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                            Ticket Price
+                          </p>
+                          <p className="text-sm font-bold text-slate-900">
+                            ${ev.price}
+                          </p>
+                        </div>
+                        <div className="col-span-2 pt-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-slate-500">Available Seats</span>
+                            <span className="font-semibold text-slate-900">
+                              {ev.availableSeats}{' '}
+                              <span className="font-normal text-slate-500">
+                                / {ev.totalSeats}
+                              </span>
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+                            <div
+                              className={`h-full rounded-full ${
+                                ev.availableSeats === 0
+                                  ? 'bg-rose-400'
+                                  : 'gradient-primary'
+                              }`}
+                              style={{ width: `${seatPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setViewTarget(ev)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100 cursor-pointer"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/admin/events/${ev.id}/edit`)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openSeatsModal(ev)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-100 cursor-pointer"
+                        >
+                          <Armchair className="h-3.5 w-3.5" />
+                          Add Seats
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const confirmed = await showConfirmDialog({
+                              title: 'Delete this event?',
+                              text: `"${ev.name}" (${ev.code}) will be permanently removed from the catalog.`,
+                              confirmButtonText: 'Yes, Delete Event',
+                              cancelButtonText: 'Cancel',
+                              danger: true,
+                            });
+                            if (confirmed) {
+                              deleteEvent(ev.id);
+                            }
+                          }}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }}
+              />
             </section>
           )}
         </main>
