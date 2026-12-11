@@ -37,22 +37,30 @@ function buildFormStateFromEvent(ev) {
 function EditEventForm({ event, events, onSave, onCancel }) {
   const [formData, setFormData] = useState(() => buildFormStateFromEvent(event));
   const [formErrors, setFormErrors] = useState({});
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const errors = validateEventForm(formData, events, event.id);
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
-    const updated = onSave(event.id, {
-      ...formData,
-      code: normalizeEventCode(formData.code),
-      price: Number(formData.price),
-      totalSeats: Number(formData.totalSeats),
-    });
+    setIsSaving(true);
+    try {
+      const result = await onSave(event.id, {
+        ...formData,
+        code: normalizeEventCode(formData.code),
+        price: Number(formData.price),
+        totalSeats: Number(formData.totalSeats),
+      });
 
-    if (updated) {
-      onCancel();
+      if (result?.ok) {
+        onCancel();
+      } else if (result?.errors && Object.keys(result.errors).length > 0) {
+        setFormErrors(result.errors);
+      }
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -119,10 +127,11 @@ function EditEventForm({ event, events, onSave, onCancel }) {
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-3">
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg gradient-primary px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
+              disabled={isSaving}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg gradient-primary px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               <Save className="h-4 w-4" />
-              Save Changes
+              {isSaving ? 'Saving Changes...' : 'Save Changes'}
             </button>
             <button
               type="button"

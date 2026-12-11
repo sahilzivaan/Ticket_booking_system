@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { createEvent, listEvents, searchEvents } from '../controllers/eventController.js';
+import {
+  createEvent,
+  listEvents,
+  searchEvents,
+  updateEvent,
+} from '../controllers/eventController.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
 const eventsRouter = Router();
@@ -7,5 +12,6 @@ const eventsRouter = Router();
 eventsRouter.get('/', listEvents);
 eventsRouter.get('/search', searchEvents);
 eventsRouter.post('/', requireAuth, requireAdmin, createEvent);
+eventsRouter.put('/:id', requireAuth, requireAdmin, updateEvent);
 
 export default eventsRouter;

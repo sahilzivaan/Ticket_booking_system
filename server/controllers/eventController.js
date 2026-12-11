@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Event } from '../../database/models/index.js';
 import { isEventPast, parseEventDateTime } from '../../src/utils/bookingRules.js';
 
@@ -35,23 +36,45 @@ function sanitizeEvent(eventDoc) {
   };
 }
 
-function validateCreateEventInput(body, currentUser) {
+function validateEventPayload(body, currentUser, existingEvent = null) {
   const errors = {};
 
-  const code = typeof body?.code === 'string' ? body.code.trim().toUpperCase() : '';
-  const name = typeof body?.name === 'string' ? body.name.trim() : '';
-  const rawCategory = typeof body?.category === 'string' ? body.category.trim() : '';
+  const rawCode = body?.code !== undefined ? body.code : existingEvent?.code;
+  const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+
+  const rawName = body?.name !== undefined ? body.name : existingEvent?.name;
+  const name = typeof rawName === 'string' ? rawName.trim() : '';
+
+  const rawCategoryInput =
+    body?.category !== undefined ? body.category : existingEvent?.category;
+  const rawCategory = typeof rawCategoryInput === 'string' ? rawCategoryInput.trim() : '';
   const category = rawCategory || 'Other';
-  const date = typeof body?.date === 'string' ? body.date.trim() : '';
-  const time = typeof body?.time === 'string' ? body.time.trim() : '';
-  const venue = typeof body?.venue === 'string' ? body.venue.trim() : '';
+
+  const rawDate = body?.date !== undefined ? body.date : existingEvent?.date;
+  const date = typeof rawDate === 'string' ? rawDate.trim() : '';
+
+  const rawTime = body?.time !== undefined ? body.time : existingEvent?.time;
+  const time = typeof rawTime === 'string' ? rawTime.trim() : '';
+
+  const rawVenue = body?.venue !== undefined ? body.venue : existingEvent?.venue;
+  const venue = typeof rawVenue === 'string' ? rawVenue.trim() : '';
+
+  const rawOrganizer =
+    body?.organizer !== undefined ? body.organizer : existingEvent?.organizer;
   const organizer =
-    typeof body?.organizer === 'string' && body.organizer.trim()
-      ? body.organizer.trim()
+    typeof rawOrganizer === 'string' && rawOrganizer.trim()
+      ? rawOrganizer.trim()
       : currentUser?.name || 'PulseStage Productions';
-  const image = typeof body?.image === 'string' ? body.image.trim() : '';
-  const description = typeof body?.description === 'string' ? body.description.trim() : '';
-  const featured = Boolean(body?.featured);
+
+  const rawImage = body?.image !== undefined ? body.image : existingEvent?.image;
+  const image = typeof rawImage === 'string' ? rawImage.trim() : '';
+
+  const rawDescription =
+    body?.description !== undefined ? body.description : existingEvent?.description;
+  const description = typeof rawDescription === 'string' ? rawDescription.trim() : '';
+
+  const featured =
+    body?.featured !== undefined ? Boolean(body.featured) : Boolean(existingEvent?.featured);
 
   if (!code) {
     errors.code = 'Event code is required.';
@@ -77,38 +100,53 @@ function validateCreateEventInput(body, currentUser) {
     errors.venue = 'Event venue is required.';
   }
 
-  const hasPrice = body?.price !== undefined && body?.price !== null && body?.price !== '';
-  const price = hasPrice ? Number(body.price) : NaN;
+  const rawPrice = body?.price !== undefined ? body.price : existingEvent?.price;
+  const hasPrice = rawPrice !== undefined && rawPrice !== null && rawPrice !== '';
+  const price = hasPrice ? Number(rawPrice) : NaN;
   if (!hasPrice || !Number.isFinite(price) || price < 0) {
     errors.price = 'Price must be a valid non-negative number.';
   }
 
+  const rawTotalSeats =
+    body?.totalSeats !== undefined ? body.totalSeats : existingEvent?.totalSeats;
   const hasTotalSeats =
-    body?.totalSeats !== undefined && body?.totalSeats !== null && body?.totalSeats !== '';
-  const totalSeats = hasTotalSeats ? Number(body.totalSeats) : NaN;
+    rawTotalSeats !== undefined && rawTotalSeats !== null && rawTotalSeats !== '';
+  const totalSeats = hasTotalSeats ? Number(rawTotalSeats) : NaN;
   if (!hasTotalSeats || !Number.isInteger(totalSeats) || totalSeats < 1) {
     errors.totalSeats = 'Total seats must be a whole number of at least 1.';
   }
 
-  const hasAvailableSeats =
+  const hasExplicitAvailableSeats =
     body?.availableSeats !== undefined &&
     body?.availableSeats !== null &&
     body?.availableSeats !== '';
-  const availableSeats = hasAvailableSeats ? Number(body.availableSeats) : totalSeats;
-  if (hasAvailableSeats) {
+  let availableSeats;
+  if (hasExplicitAvailableSeats) {
+    availableSeats = Number(body.availableSeats);
     if (!Number.isInteger(availableSeats) || availableSeats < 0) {
       errors.availableSeats = 'Available seats must be a non-negative whole number.';
     } else if (Number.isInteger(totalSeats) && availableSeats > totalSeats) {
       errors.availableSeats = 'Available seats cannot exceed total seats.';
     }
+  } else if (existingEvent) {
+    availableSeats = Number.isInteger(totalSeats)
+      ? Math.min(existingEvent.availableSeats, totalSeats)
+      : existingEvent.availableSeats;
+  } else {
+    availableSeats = totalSeats;
   }
 
-  const rawStatus = typeof body?.status === 'string' ? body.status.trim() : '';
+  const rawStatusInput = body?.status !== undefined ? body.status : existingEvent?.status;
+  const rawStatus = typeof rawStatusInput === 'string' ? rawStatusInput.trim() : '';
   let status = rawStatus;
   if (!status) {
     status = availableSeats === 0 ? 'Sold Out' : 'Upcoming';
   } else if (!VALID_STATUSES.includes(status)) {
     errors.status = `Status must be one of: ${VALID_STATUSES.join(', ')}.`;
+  } else if (availableSeats === 0) {
+    status = 'Sold Out';
+  } else if (existingEvent && status === 'Sold Out' && availableSeats > 0) {
+    status = 'Upcoming';
   }
 
   return {
@@ -131,6 +169,25 @@ function validateCreateEventInput(body, currentUser) {
       description,
     },
   };
+}
+
+function handleEventWriteError(error, req, res, next) {
+  if (error?.code === 11000) {
+    const code = typeof req.body?.code === 'string' ? req.body.code.trim().toUpperCase() : '';
+    return res.status(409).json({
+      message: `Event code "${code}" already exists.`,
+      errors: { code: `Event code "${code}" already exists.` },
+    });
+  }
+  if (error?.name === 'ValidationError') {
+    const errors = {};
+    for (const [field, detail] of Object.entries(error.errors || {})) {
+      errors[field] = detail.message;
+    }
+    const firstError = Object.values(errors)[0] || 'Invalid event details.';
+    return res.status(400).json({ message: firstError, errors });
+  }
+  return next(error);
 }
 
 function escapeRegex(value) {
@@ -293,7 +350,7 @@ export async function searchEvents(req, res, next) {
  */
 export async function createEvent(req, res, next) {
   try {
-    const { isValid, errors, payload } = validateCreateEventInput(req.body, req.user);
+    const { isValid, errors, payload } = validateEventPayload(req.body, req.user);
     if (!isValid) {
       const firstError = Object.values(errors)[0] || 'Invalid event details.';
       return res.status(400).json({ message: firstError, errors });
@@ -314,21 +371,57 @@ export async function createEvent(req, res, next) {
       event: sanitizeEvent(createdEvent),
     });
   } catch (error) {
-    if (error?.code === 11000) {
-      const code = typeof req.body?.code === 'string' ? req.body.code.trim().toUpperCase() : '';
-      return res.status(409).json({
-        message: `Event code "${code}" already exists.`,
-        errors: { code: `Event code "${code}" already exists.` },
-      });
+    return handleEventWriteError(error, req, res, next);
+  }
+}
+
+/**
+ * PUT /api/events/:id
+ * Updates an existing event's details in MongoDB. Restricted to authenticated admin users.
+ */
+export async function updateEvent(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid event ID.' });
     }
-    if (error?.name === 'ValidationError') {
-      const errors = {};
-      for (const [field, detail] of Object.entries(error.errors || {})) {
-        errors[field] = detail.message;
-      }
+
+    const existingEvent = await Event.findById(id);
+    if (!existingEvent) {
+      return res.status(404).json({ message: 'Event not found.' });
+    }
+
+    const { isValid, errors, payload } = validateEventPayload(
+      req.body,
+      req.user,
+      existingEvent
+    );
+    if (!isValid) {
       const firstError = Object.values(errors)[0] || 'Invalid event details.';
       return res.status(400).json({ message: firstError, errors });
     }
-    return next(error);
+
+    if (payload.code !== existingEvent.code) {
+      const duplicate = await Event.findOne({
+        code: payload.code,
+        _id: { $ne: existingEvent._id },
+      }).lean();
+      if (duplicate) {
+        return res.status(409).json({
+          message: `Event code "${payload.code}" already exists.`,
+          errors: { code: `Event code "${payload.code}" already exists.` },
+        });
+      }
+    }
+
+    existingEvent.set(payload);
+    const updatedEvent = await existingEvent.save();
+
+    return res.status(200).json({
+      message: 'Event updated successfully.',
+      event: sanitizeEvent(updatedEvent),
+    });
+  } catch (error) {
+    return handleEventWriteError(error, req, res, next);
   }
 }

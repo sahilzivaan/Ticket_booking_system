@@ -416,15 +416,16 @@ export function AppProvider({ children }) {
   );
 
   const updateEvent = useCallback(
-    (eventId, updatedData) => {
+    async (eventId, updatedData) => {
       const hasCodeUpdate = updatedData.code !== undefined;
       const normalizedCode = hasCodeUpdate
         ? normalizeEventCode(updatedData.code)
         : undefined;
 
       if (hasCodeUpdate && !normalizedCode) {
-        showToast('Event code is required.', 'error');
-        return false;
+        const message = 'Event code is required.';
+        showToast(message, 'error');
+        return { ok: false, message, errors: { code: message } };
       }
 
       if (hasCodeUpdate) {
@@ -432,40 +433,49 @@ export function AppProvider({ children }) {
           (ev) => ev.id !== eventId && normalizeEventCode(ev.code) === normalizedCode
         );
         if (duplicate) {
-          showToast(
-            `Event code "${normalizedCode}" already exists. Please use a unique code.`,
-            'error'
-          );
-          return false;
+          const message = `Event code "${normalizedCode}" already exists. Please use a unique code.`;
+          showToast(message, 'error');
+          return { ok: false, message, errors: { code: message } };
         }
       }
 
-      setEvents((prev) =>
-        prev.map((ev) => {
-          if (ev.id !== eventId) return ev;
-          const totalSeats = Number(updatedData.totalSeats ?? ev.totalSeats);
-          const availableSeats = Math.min(
-            Number(updatedData.availableSeats ?? ev.availableSeats),
-            totalSeats
-          );
-          return {
-            ...ev,
+      const token = localStorage.getItem('pulsestage_token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      try {
+        const response = await fetch(`/api/events/${encodeURIComponent(eventId)}`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
             ...updatedData,
-            code: normalizedCode ?? ev.code,
-            price: Number(updatedData.price ?? ev.price),
-            totalSeats,
-            availableSeats,
-            status:
-              availableSeats === 0
-                ? 'Sold Out'
-                : updatedData.status === 'Sold Out'
-                ? 'Upcoming'
-                : updatedData.status || ev.status,
-          };
-        })
-      );
-      showToast('Event updated successfully!', 'success');
-      return true;
+            ...(normalizedCode !== undefined ? { code: normalizedCode } : {}),
+          }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = data.message || 'Failed to update event.';
+          showToast(message, 'error');
+          return { ok: false, message, errors: data.errors || {} };
+        }
+
+        const savedEvent = data.event;
+        if (savedEvent) {
+          setEvents((prev) =>
+            prev.map((ev) => (ev.id === eventId ? savedEvent : ev))
+          );
+        }
+
+        showToast(data.message || 'Event updated successfully!', 'success');
+        return { ok: true, event: savedEvent };
+      } catch {
+        const message = 'Unable to reach the server. Please try again.';
+        showToast(message, 'error');
+        return { ok: false, message, errors: {} };
+      }
     },
     [events, showToast]
   );
