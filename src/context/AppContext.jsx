@@ -481,10 +481,33 @@ export function AppProvider({ children }) {
   );
 
   const deleteEvent = useCallback(
-    (eventId) => {
+    async (eventId) => {
       const target = events.find((e) => e.id === eventId);
-      setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
-      showToast(`Deleted "${target?.name || 'Event'}".`, 'info');
+      const token = localStorage.getItem('pulsestage_token');
+      const headers = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      try {
+        const response = await fetch(`/api/events/${encodeURIComponent(eventId)}`, {
+          method: 'DELETE',
+          headers,
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          showToast(data.message || 'Failed to delete event.', 'error');
+          return false;
+        }
+
+        setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
+        showToast(data.message || `Deleted "${target?.name || 'Event'}".`, 'info');
+        return true;
+      } catch {
+        showToast('Unable to reach the server. Please try again.', 'error');
+        return false;
+      }
     },
     [events, showToast]
   );

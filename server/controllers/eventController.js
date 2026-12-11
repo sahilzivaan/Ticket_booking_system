@@ -425,3 +425,28 @@ export async function updateEvent(req, res, next) {
     return handleEventWriteError(error, req, res, next);
   }
 }
+
+/**
+ * DELETE /api/events/:id
+ * Deletes an event from MongoDB. Restricted to authenticated admin users.
+ */
+export async function deleteEvent(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid event ID.' });
+    }
+
+    const deletedEvent = await Event.findByIdAndDelete(id).lean();
+    if (!deletedEvent) {
+      return res.status(404).json({ message: 'Event not found.' });
+    }
+
+    return res.status(200).json({
+      message: `Deleted "${deletedEvent.name}".`,
+      event: sanitizeEvent(deletedEvent),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
