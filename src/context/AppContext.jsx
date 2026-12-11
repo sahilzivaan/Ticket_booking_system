@@ -26,12 +26,33 @@ async function requestUpcomingEvents() {
   return Array.isArray(data.events) ? data.events : [];
 }
 
+async function requestMyBookings(token, status) {
+  const params = new URLSearchParams();
+  if (status && status !== 'All') {
+    params.set('status', status);
+  }
+  const query = params.toString();
+  const url = query ? `/api/bookings/me?${query}` : '/api/bookings/me';
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || 'Failed to load your bookings.');
+    error.status = response.status;
+    throw error;
+  }
+  return Array.isArray(data.bookings) ? data.bookings : [];
+}
+
 export function AppProvider({ children }) {
   const [user, setUser] = useState(DEFAULT_USER);
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState(null);
   const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
+  const [bookingsLoading, setBookingsLoading] = useState(false);
+  const [bookingsError, setBookingsError] = useState(null);
   const [toasts, setToasts] = useState([]);
 
   const showToast = useCallback((message, type = 'success') => {
@@ -101,6 +122,32 @@ export function AppProvider({ children }) {
     };
   }, []);
 
+  const fetchMyBookings = useCallback(async (status) => {
+    const token = localStorage.getItem('pulsestage_token');
+    if (!token) {
+      setBookingsError(null);
+      return [];
+    }
+
+    setBookingsLoading(true);
+    setBookingsError(null);
+    try {
+      const loadedBookings = await requestMyBookings(token, status);
+      setBookings(loadedBookings);
+      return loadedBookings;
+    } catch (error) {
+      if (error?.status === 401) {
+        localStorage.removeItem('pulsestage_token');
+        setUser(null);
+        setBookings([]);
+      }
+      setBookingsError(error?.message || 'Unable to load your bookings.');
+      return [];
+    } finally {
+      setBookingsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     const token = localStorage.getItem('pulsestage_token');
     if (!token) return;
@@ -112,6 +159,10 @@ export function AppProvider({ children }) {
       .then(async (res) => {
         if (!res.ok) {
           localStorage.removeItem('pulsestage_token');
+          if (!cancelled) {
+            setUser(null);
+            setBookings([]);
+          }
           return null;
         }
         return res.json();
@@ -119,6 +170,7 @@ export function AppProvider({ children }) {
       .then((data) => {
         if (!cancelled && data?.user) {
           setUser(data.user);
+          fetchMyBookings();
         }
       })
       .catch(() => {
@@ -128,7 +180,7 @@ export function AppProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [fetchMyBookings]);
 
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -196,6 +248,7 @@ export function AppProvider({ children }) {
         }
 
         setUser(data.user);
+        fetchMyBookings();
         showToast(`Welcome back, ${data.user?.name || 'User'}!`, 'success');
         return { ok: true, user: data.user };
       } catch {
@@ -204,7 +257,7 @@ export function AppProvider({ children }) {
         return { ok: false, message, errors: {} };
       }
     },
-    [showToast]
+    [fetchMyBookings, showToast]
   );
 
   const register = useCallback(
@@ -229,6 +282,7 @@ export function AppProvider({ children }) {
         }
 
         setUser(data.user);
+        fetchMyBookings();
         showToast(`Account created! Welcome to PulseStage, ${data.user.name}.`, 'success');
         return { ok: true, user: data.user };
       } catch {
@@ -237,12 +291,14 @@ export function AppProvider({ children }) {
         return { ok: false, message, errors: {} };
       }
     },
-    [showToast]
+    [fetchMyBookings, showToast]
   );
 
   const logout = useCallback(() => {
     localStorage.removeItem('pulsestage_token');
     setUser(null);
+    setBookings([]);
+    setBookingsError(null);
     showToast('You have been signed out.', 'info');
   }, [showToast]);
 
@@ -323,13 +379,15 @@ export function AppProvider({ children }) {
   );
 
   const cancelBooking = useCallback(
-    (bookingId) => {
+    async (bookingId) => {
       if (!user) {
         showToast('Please sign in to cancel a booking.', 'error');
         return false;
       }
 
-      const booking = bookings.find((b) => b.id === bookingId);
+      const booking = bookings.find(
+        (b) => b.id === bookingId || b.bookingId === bookingId
+      );
       if (!booking) {
         showToast('Booking not found.', 'error');
         return false;
@@ -351,8 +409,55 @@ export function AppProvider({ children }) {
         return false;
       }
 
+      const token = localStorage.getItem('pulsestage_token');
+      if (token) {
+        try {
+          const targetId = booking.bookingId || booking.id;
+          const response = await fetch(
+            `/api/bookings/${encodeURIComponent(targetId)}/cancel`,
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            showToast(data.message || 'Failed to cancel booking.', 'error');
+            return false;
+          }
+
+          if (data.booking) {
+            setBookings((prev) =>
+              prev.map((b) =>
+                b.id === booking.id || b.bookingId === booking.bookingId
+                  ? data.booking
+                  : b
+              )
+            );
+          }
+
+          if (data.event) {
+            setEvents((prev) =>
+              prev.map((ev) => (ev.id === data.event.id ? data.event : ev))
+            );
+          }
+
+          showToast(
+            data.message || `Booking ${booking.id} has been cancelled.`,
+            'info'
+          );
+          return true;
+        } catch {
+          showToast('Unable to reach the server. Please try again.', 'error');
+          return false;
+        }
+      }
+
       setBookings((prev) =>
-        prev.map((b) => (b.id === bookingId ? { ...b, status: 'Cancelled' } : b))
+        prev.map((b) => (b.id === booking.id ? { ...b, status: 'Cancelled' } : b))
       );
 
       setEvents((prev) =>
@@ -367,7 +472,7 @@ export function AppProvider({ children }) {
         })
       );
 
-      showToast(`Booking ${bookingId} has been cancelled.`, 'info');
+      showToast(`Booking ${booking.id} has been cancelled.`, 'info');
       return true;
     },
     [bookings, events, user, showToast]
@@ -571,6 +676,9 @@ export function AppProvider({ children }) {
         fetchEvents,
         searchEvents,
         bookings,
+        bookingsLoading,
+        bookingsError,
+        fetchMyBookings,
         toasts,
         showToast,
         dismissToast,

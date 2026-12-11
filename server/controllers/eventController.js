@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { Booking, Event } from '../../database/models/index.js';
+import { sanitizeBooking } from './bookingController.js';
 import {
   formatBookingTimestamp,
   isEventPast,
@@ -19,7 +20,7 @@ const VALID_CATEGORIES = [
 
 const VALID_STATUSES = ['Upcoming', 'Trending', 'Limited', 'Sold Out'];
 
-function sanitizeEvent(eventDoc) {
+export function sanitizeEvent(eventDoc) {
   return {
     id: eventDoc._id.toString(),
     code: eventDoc.code,
@@ -454,31 +455,6 @@ export async function deleteEvent(req, res, next) {
   } catch (error) {
     return next(error);
   }
-}
-
-function sanitizeBooking(bookingDoc) {
-  return {
-    id: bookingDoc.bookingCode,
-    bookingId: bookingDoc._id.toString(),
-    bookingCode: bookingDoc.bookingCode,
-    userId: bookingDoc.user ? bookingDoc.user.toString() : null,
-    eventId: bookingDoc.event.toString(),
-    eventName: bookingDoc.eventName,
-    eventCode: bookingDoc.eventCode,
-    category: bookingDoc.category,
-    eventDate: bookingDoc.eventDate,
-    eventTime: bookingDoc.eventTime,
-    venue: bookingDoc.venue,
-    image: bookingDoc.image,
-    tickets: bookingDoc.tickets,
-    pricePerTicket: bookingDoc.pricePerTicket,
-    totalAmount: bookingDoc.totalAmount,
-    bookingDate: bookingDoc.bookingDate,
-    bookedAt: bookingDoc.bookedAt,
-    status: bookingDoc.status,
-    customerName: bookingDoc.customerName,
-    customerEmail: bookingDoc.customerEmail,
-  };
 }
 
 /**
