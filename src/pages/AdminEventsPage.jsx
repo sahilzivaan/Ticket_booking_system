@@ -1,9 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
   CalendarDays,
-  PlusCircle,
   Ticket,
   Globe,
   LogOut,
@@ -132,7 +130,7 @@ export default function AdminEventsPage() {
   } = useApp();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('events');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -287,28 +285,13 @@ export default function AdminEventsPage() {
 
   const sidebarItems = [
     {
-      id: 'overview',
-      label: 'Overview',
-      icon: LayoutDashboard,
-      onClick: () => {
-        setActiveTab('overview');
-        setMobileMenuOpen(false);
-      },
-    },
-    {
-      id: 'manage',
-      label: 'Manage Events',
+      id: 'events',
+      label: 'Events Management',
       icon: CalendarDays,
       onClick: () => {
-        setActiveTab('manage');
+        setActiveTab('events');
         setMobileMenuOpen(false);
       },
-    },
-    {
-      id: 'add',
-      label: 'Add Event',
-      icon: PlusCircle,
-      onClick: openAddModal,
     },
     {
       id: 'bookings',
@@ -550,22 +533,27 @@ export default function AdminEventsPage() {
   );
 
   const SidebarContent = (
-    <div className="flex h-full flex-col justify-between p-5">
+    <div className="flex h-full flex-col justify-between p-5 text-white">
       <div>
         {/* Brand */}
         <div className="mb-8 flex items-center gap-3 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl gradient-primary text-white shadow-sm">
+          <div className="gradient-coral flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm ring-1 ring-white/25">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-bold tracking-tight text-slate-900">
-              PulseStage
+            <p className="text-base font-bold tracking-tight text-white">
+              Pulse<span className="text-amber-300">Stage</span>
             </p>
-            <p className="text-xs text-slate-500">Admin Console</p>
+            <p className="text-[10px] font-medium uppercase tracking-widest text-teal-200/80">
+              Admin Console
+            </p>
           </div>
         </div>
 
         {/* Nav Links */}
+        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-teal-200/70">
+          Workspace
+        </p>
         <nav className="space-y-1.5">
           {sidebarItems.map((item) => {
             const Icon = item.icon;
@@ -575,41 +563,45 @@ export default function AdminEventsPage() {
                 key={item.id}
                 type="button"
                 onClick={item.onClick}
-                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer ${
                   isActive
-                    ? 'border border-teal-200/80 bg-teal-50 text-teal-700'
-                    : 'border border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'border border-white/25 bg-white/15 text-white shadow-sm backdrop-blur-md'
+                    : 'border border-transparent text-slate-200/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    isActive ? 'text-amber-300' : 'text-teal-300'
+                  }`}
+                />
                 <span>{item.label}</span>
               </button>
             );
           })}
 
-          <div className="my-3 border-t border-slate-200" />
+          <div className="my-4 border-t border-white/15" />
 
           <Link
             to="/events"
-            className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-600 transition-all hover:bg-slate-50 hover:text-slate-900"
+            className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-200/80 transition-all hover:bg-white/10 hover:text-white"
           >
-            <Globe className="h-4 w-4 shrink-0" />
+            <Globe className="h-4 w-4 shrink-0 text-sky-300" />
             <span>Browse Live Site</span>
           </Link>
         </nav>
       </div>
 
       {/* Bottom User & Logout */}
-      <div className="space-y-3 border-t border-slate-200 pt-4">
-        <div className="flex items-center gap-3 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50 text-xs font-semibold text-teal-700">
+      <div className="space-y-3 border-t border-white/15 pt-4">
+        <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-2.5">
+          <div className="gradient-coral flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ring-1 ring-white/30">
             {user?.initials || 'AR'}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-slate-900">
+            <p className="truncate text-sm font-semibold text-white">
               {user?.name || 'Admin'}
             </p>
-            <p className="truncate text-xs text-slate-500">
+            <p className="truncate text-xs text-teal-200/80">
               {user?.email || 'admin@pulsestage.io'}
             </p>
           </div>
@@ -617,7 +609,7 @@ export default function AdminEventsPage() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700 transition-all hover:bg-rose-100"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-300/30 bg-rose-500/20 px-3.5 py-2.5 text-sm font-medium text-rose-100 transition-all hover:bg-rose-500/30 cursor-pointer"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           <span>Logout</span>
@@ -627,9 +619,9 @@ export default function AdminEventsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
+    <div className="min-h-screen bg-luxury-canvas text-slate-900 lg:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-white shadow-sm lg:block">
+      <aside className="hidden w-64 shrink-0 gradient-luxury-footer border-r border-white/15 lg:block">
         <div className="sticky top-0 h-screen">{SidebarContent}</div>
       </aside>
 
@@ -639,15 +631,15 @@ export default function AdminEventsPage() {
           className="fixed inset-0 z-50 flex lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         >
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" />
+          <div className="fixed inset-0 bg-slate-900/45 backdrop-blur-sm" />
           <aside
-            className="relative z-10 w-72 border-r border-slate-200 bg-white shadow-sm"
+            className="relative z-10 w-72 gradient-luxury-footer border-r border-white/15"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -660,9 +652,9 @@ export default function AdminEventsPage() {
       {/* Main Content */}
       <div className="flex-1 min-w-0">
         {/* Mobile Top Bar */}
-        <header className="flex items-center justify-between border-b border-slate-200/80 bg-white px-4 py-3.5 shadow-sm lg:hidden">
+        <header className="flex items-center justify-between border-b border-stone-200/80 bg-white/90 backdrop-blur-md px-4 py-3.5 shadow-sm lg:hidden">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary text-white">
+            <div className="gradient-vibrant flex h-8 w-8 items-center justify-center rounded-lg text-white">
               <Sparkles className="h-4 w-4" />
             </div>
             <span className="text-sm font-bold tracking-tight text-slate-900">
@@ -672,7 +664,7 @@ export default function AdminEventsPage() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-slate-700 hover:bg-stone-50"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
@@ -680,44 +672,44 @@ export default function AdminEventsPage() {
         </header>
 
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Header Banner */}
+          <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                {activeTab === 'bookings'
-                  ? 'User Bookings'
-                  : activeTab === 'manage'
-                  ? 'Manage Events'
-                  : 'Admin Overview'}
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+                <Sparkles className="h-3 w-3 text-amber-500" />
+                {activeTab === 'bookings' ? 'Reservations Hub' : 'Control Center'}
+              </div>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                {activeTab === 'bookings' ? 'User Bookings' : 'Events Management'}
               </h1>
               <p className="mt-1 text-sm text-slate-600">
                 {activeTab === 'bookings'
                   ? 'Monitor all attendee reservations and ticket statuses.'
-                  : 'Create, update, and monitor live events and seat inventory.'}
+                  : 'Create, inspect, edit, and manage live events and seat inventory.'}
               </p>
             </div>
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex items-center justify-center gap-2 rounded-lg gradient-primary px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
+              className="gradient-coral inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              Add Event
+              Add New Event
             </button>
           </div>
 
           {/* 4 Dashboard Statistics Cards */}
           <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-teal-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Events
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
-                  <CalendarDays className="h-4 w-4" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
+                  <CalendarDays className="h-5 w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
                 {stats.totalEvents}
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -725,16 +717,16 @@ export default function AdminEventsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-indigo-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Upcoming Events
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600">
-                  <Flame className="h-4 w-4" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
+                  <Flame className="h-5 w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
                 {stats.upcomingEvents}
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -742,16 +734,16 @@ export default function AdminEventsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-emerald-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Seats
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
-                  <Armchair className="h-4 w-4" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                  <Armchair className="h-5 w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
                 {stats.totalSeats.toLocaleString()}
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -759,16 +751,16 @@ export default function AdminEventsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-amber-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Bookings
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 text-orange-600">
-                  <Users className="h-4 w-4" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
+                  <Users className="h-5 w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
                 {stats.totalBookings}
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -886,27 +878,28 @@ export default function AdminEventsPage() {
               </div>
 
               {/* Events Table */}
-              <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium uppercase tracking-wider text-slate-600">
+                    <thead className="border-b border-stone-200 bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                       <tr>
-                        <th className="px-5 py-3.5">Event</th>
-                        <th className="px-4 py-3.5">Code</th>
-                        <th className="px-4 py-3.5">Category</th>
-                        <th className="px-4 py-3.5">Venue</th>
-                        <th className="px-4 py-3.5">Date &amp; Time</th>
-                        <th className="px-4 py-3.5">Price</th>
-                        <th className="px-4 py-3.5">Available Seats</th>
-                        <th className="px-4 py-3.5">Status</th>
-                        <th className="px-5 py-3.5 text-right">Actions</th>
+                        <th className="px-4 py-3.5">Event</th>
+                        <th className="px-3 py-3.5">Category</th>
+                        <th className="px-3 py-3.5">Venue</th>
+                        <th className="px-3 py-3.5">Date &amp; Time</th>
+                        <th className="px-3 py-3.5">Price</th>
+                        <th className="px-3 py-3.5">Seats</th>
+                        <th className="px-3 py-3.5">Status</th>
+                        <th className="sticky right-0 bg-stone-50/95 px-4 py-3.5 text-right backdrop-blur-sm">
+                          Actions
+                        </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/80">
+                    <tbody className="divide-y divide-stone-200/70">
                       {filteredEvents.length === 0 ? (
                         <tr>
                           <td
-                            colSpan={9}
+                            colSpan={8}
                             className="px-6 py-12 text-center text-sm text-slate-500"
                           >
                             No events match your current search or category filter.
@@ -919,67 +912,80 @@ export default function AdminEventsPage() {
                           const statusClass =
                             STATUS_BADGE_STYLES[ev.status] ||
                             STATUS_BADGE_STYLES.Upcoming;
+                          const seatPct =
+                            ev.totalSeats > 0
+                              ? Math.round((ev.availableSeats / ev.totalSeats) * 100)
+                              : 0;
                           return (
                             <tr
                               key={ev.id}
-                              className="transition-colors hover:bg-slate-50/80"
+                              className="group transition-colors hover:bg-teal-50/35"
                             >
-                              <td className="px-5 py-3.5">
+                              <td className="px-4 py-3.5">
                                 <div className="flex items-center gap-3">
                                   <img
                                     src={ev.image}
                                     alt={ev.name}
-                                    className="h-11 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
+                                    className="h-11 w-14 shrink-0 rounded-lg border border-stone-200 object-cover"
                                   />
-                                  <span className="max-w-[200px] truncate font-medium text-slate-900">
-                                    {ev.name}
-                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="max-w-[175px] truncate font-semibold text-slate-900">
+                                      {ev.name}
+                                    </p>
+                                    <p className="font-mono text-[11px] text-slate-500">
+                                      {ev.code}
+                                    </p>
+                                  </div>
                                 </div>
                               </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-500">
-                                {ev.code}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3.5">
+                              <td className="whitespace-nowrap px-3 py-3.5">
                                 <span
                                   className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${categoryClass}`}
                                 >
                                   {ev.category}
                                 </span>
                               </td>
-                              <td className="max-w-[180px] truncate px-4 py-3.5 text-slate-600">
+                              <td className="max-w-[140px] truncate px-3 py-3.5 text-xs text-slate-600" title={ev.venue}>
                                 {ev.venue}
                               </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">
-                                <div>{ev.date}</div>
-                                <div className="text-xs text-slate-500">
-                                  {ev.time}
-                                </div>
+                              <td className="whitespace-nowrap px-3 py-3.5 text-xs text-slate-700">
+                                <div className="font-medium text-slate-900">{ev.date}</div>
+                                <div className="text-slate-500">{ev.time}</div>
                               </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-900">
+                              <td className="whitespace-nowrap px-3 py-3.5 font-bold text-slate-900">
                                 ${ev.price}
                               </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">
-                                <span className="font-medium text-slate-900">
-                                  {ev.availableSeats}
-                                </span>{' '}
-                                <span className="text-xs text-slate-500">
-                                  / {ev.totalSeats}
-                                </span>
+                              <td className="whitespace-nowrap px-3 py-3.5">
+                                <div className="text-xs font-medium text-slate-900">
+                                  {ev.availableSeats}{' '}
+                                  <span className="font-normal text-slate-500">/ {ev.totalSeats}</span>
+                                </div>
+                                <div className="mt-1 h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      ev.availableSeats === 0
+                                        ? 'bg-rose-400'
+                                        : 'gradient-primary'
+                                    }`}
+                                    style={{ width: `${seatPct}%` }}
+                                  />
+                                </div>
                               </td>
-                              <td className="whitespace-nowrap px-4 py-3.5">
+                              <td className="whitespace-nowrap px-3 py-3.5">
                                 <span
                                   className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusClass}`}
                                 >
                                   {ev.status}
                                 </span>
                               </td>
-                              <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                              <td className="sticky right-0 whitespace-nowrap bg-white/95 px-4 py-3.5 text-right backdrop-blur-sm group-hover:bg-teal-50/40">
                                 <div className="inline-flex items-center justify-end gap-1.5">
                                   <button
                                     type="button"
                                     onClick={() => setViewTarget(ev)}
                                     title="View Event"
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                                    aria-label={`View ${ev.name}`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-sky-700 transition-colors hover:bg-sky-100 cursor-pointer"
                                   >
                                     <Eye className="h-3.5 w-3.5" />
                                   </button>
@@ -987,7 +993,8 @@ export default function AdminEventsPage() {
                                     type="button"
                                     onClick={() => openEditModal(ev)}
                                     title="Edit Event"
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                                    aria-label={`Edit ${ev.name}`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer"
                                   >
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
@@ -995,7 +1002,8 @@ export default function AdminEventsPage() {
                                     type="button"
                                     onClick={() => openSeatsModal(ev)}
                                     title="Add Seats"
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-700 transition-colors hover:bg-teal-100"
+                                    aria-label={`Add seats for ${ev.name}`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-700 transition-colors hover:bg-teal-100 cursor-pointer"
                                   >
                                     <Armchair className="h-3.5 w-3.5" />
                                   </button>
@@ -1003,7 +1011,8 @@ export default function AdminEventsPage() {
                                     type="button"
                                     onClick={() => setDeleteTarget(ev)}
                                     title="Delete Event"
-                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100"
+                                    aria-label={`Delete ${ev.name}`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
