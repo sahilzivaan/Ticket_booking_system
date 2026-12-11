@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Search,
   Sparkles,
@@ -12,6 +13,7 @@ import {
   SearchX,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import EventCard from '../components/EventCard';
 import BookingModal from '../components/BookingModal';
 import SearchableSelect from '../components/SearchableSelect';
@@ -23,10 +25,25 @@ const MAX_PRICE_LIMIT = 350;
 
 export default function EventsPage() {
   const { user, events } = useApp();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramCategory = searchParams.get('category');
+  const selectedCategory =
+    paramCategory && CATEGORIES.includes(paramCategory) ? paramCategory : 'All';
+
+  const setSelectedCategory = (cat) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (!cat || cat === 'All') {
+        next.delete('category');
+      } else {
+        next.set('category', cat);
+      }
+      return next;
+    });
+  };
 
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedVenue, setSelectedVenue] = useState('All Venues');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
@@ -35,6 +52,12 @@ export default function EventsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const resultsRef = useRef(null);
+
+  useEffect(() => {
+    if (paramCategory) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [paramCategory]);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 300);
@@ -461,6 +484,8 @@ export default function EventsPage() {
         isOpen={Boolean(selectedEvent)}
         onClose={() => setSelectedEvent(null)}
       />
+
+      <Footer />
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { useApp } from '../context/AppContext';
 import { CATEGORY_STYLES } from '../data/mockData';
 
@@ -119,10 +120,10 @@ export default function MyBookingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
         {/* Page Header */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -552,6 +553,8 @@ export default function MyBookingsPage() {
           </div>
         </div>
       )}
+
+      <Footer />
     </div>
   );
 }
