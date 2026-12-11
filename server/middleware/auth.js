@@ -1,0 +1,33 @@
+import { User } from '../../database/models/index.js';
+import { verifyToken } from '../utils/auth.js';
+
+/**
+ * Express middleware that validates a Bearer JWT from the Authorization header
+ * and attaches the authenticated user document to `req.user`.
+ */
+export async function requireAuth(req, res, next) {
+  try {
+    const authHeader = req.headers.authorization || '';
+    const [scheme, token] = authHeader.split(' ');
+
+    if (scheme !== 'Bearer' || !token) {
+      return res.status(401).json({ message: 'Authentication token is required.' });
+    }
+
+    const payload = verifyToken(token);
+    if (!payload?.sub) {
+      return res.status(401).json({ message: 'Invalid or expired authentication token.' });
+    }
+
+    const user = await User.findById(payload.sub).select('-passwordHash');
+    if (!user) {
+      return res.status(401).json({ message: 'Authenticated user no longer exists.' });
+    }
+
+    req.user = user;
+    req.auth = payload;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { INITIAL_EVENTS, INITIAL_BOOKINGS } from '../data/mockData';
 import { showSwalToast } from '../utils/swal';
 import {
@@ -28,11 +28,40 @@ export function AppProvider({ children }) {
     showSwalToast(message, type);
   }, []);
 
+  useEffect(() => {
+    const token = localStorage.getItem('pulsestage_token');
+    if (!token) return;
+
+    let cancelled = false;
+    fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          localStorage.removeItem('pulsestage_token');
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (!cancelled && data?.user) {
+          setUser(data.user);
+        }
+      })
+      .catch(() => {
+        // Keep current session state if backend is unreachable
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const login = useCallback(
+  const demoLogin = useCallback(
     (email) => {
       const displayName = email
         .split('@')[0]
@@ -48,10 +77,43 @@ export function AppProvider({ children }) {
         id: `usr-${email.trim().toLowerCase()}`,
         name: displayName || 'Alex Rivera',
         email,
-        role: 'Event Explorer & Admin',
+        role: email.startsWith('admin') ? 'admin' : 'Event Explorer & Admin',
         initials: initials || 'AR',
       });
       showToast(`Welcome back, ${displayName || 'Alex'}!`, 'success');
+    },
+    [showToast]
+  );
+
+  const login = useCallback(
+    async (email, password) => {
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const message = data.message || 'Invalid email or password.';
+          showToast(message, 'error');
+          return { ok: false, message, errors: data.errors || {} };
+        }
+
+        if (data.token) {
+          localStorage.setItem('pulsestage_token', data.token);
+        }
+
+        setUser(data.user);
+        showToast(`Welcome back, ${data.user?.name || 'User'}!`, 'success');
+        return { ok: true, user: data.user };
+      } catch {
+        const message = 'Unable to reach the server. Please try again.';
+        showToast(message, 'error');
+        return { ok: false, message, errors: {} };
+      }
     },
     [showToast]
   );
@@ -90,6 +152,7 @@ export function AppProvider({ children }) {
   );
 
   const logout = useCallback(() => {
+    localStorage.removeItem('pulsestage_token');
     setUser(null);
     showToast('You have been signed out.', 'info');
   }, [showToast]);
@@ -357,6 +420,7 @@ export function AppProvider({ children }) {
         showToast,
         dismissToast,
         login,
+        demoLogin,
         register,
         logout,
         bookEvent,

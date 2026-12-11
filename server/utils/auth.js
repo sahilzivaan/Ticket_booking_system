@@ -61,6 +61,49 @@ export function signToken(payload) {
 }
 
 /**
+ * Verifies a compact HMAC-SHA256 JWT and returns its decoded payload,
+ * or `null` if the token is malformed, invalid, or expired.
+ * @param {string} token
+ * @returns {Record<string, unknown> | null}
+ */
+export function verifyToken(token) {
+  if (typeof token !== 'string' || !token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  const [header, body, signature] = parts;
+  if (!header || !body || !signature) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getJwtSecret())
+    .update(`${header}.${body}`)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(signature);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsedHeader = JSON.parse(Buffer.from(header, 'base64url').toString('utf8'));
+    if (parsedHeader?.alg !== 'HS256' || parsedHeader?.typ !== 'JWT') {
+      return null;
+    }
+
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof payload?.exp === 'number' && payload.exp < now) {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Builds up to 2 uppercase initials from a user's display name.
  * @param {string} name
  * @returns {string}

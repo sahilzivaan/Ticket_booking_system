@@ -1,5 +1,5 @@
 import { User } from '../../database/models/index.js';
-import { computeInitials, hashPassword, signToken } from '../utils/auth.js';
+import { computeInitials, hashPassword, signToken, verifyPassword } from '../utils/auth.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -100,4 +100,75 @@ export async function register(req, res, next) {
     }
     return next(error);
   }
+}
+
+function validateLoginInput(body) {
+  const errors = {};
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const password = typeof body?.password === 'string' ? body.password : '';
+
+  if (!email) {
+    errors.email = 'Email address is required.';
+  } else if (!EMAIL_REGEX.test(email)) {
+    errors.email = 'Please enter a valid email address.';
+  }
+
+  if (!password) {
+    errors.password = 'Password is required.';
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+    email,
+    password,
+  };
+}
+
+/**
+ * POST /api/auth/login
+ * Authenticates an existing user by email & password and returns a JWT + user profile.
+ */
+export async function login(req, res, next) {
+  try {
+    const { isValid, errors, email, password } = validateLoginInput(req.body);
+    if (!isValid) {
+      const firstError = Object.values(errors)[0] || 'Invalid login credentials.';
+      return res.status(400).json({ message: firstError, errors });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user || !user.passwordHash) {
+      return res.status(401).json({ message: 'Invalid email or password.' });
+    }
+
+    const isPasswordValid = await verifyPassword(password, user.passwordHash);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: 'Invalid email or password.' });
+    }
+
+    const token = signToken({
+      sub: user._id.toString(),
+      email: user.email,
+      role: user.role,
+    });
+
+    return res.status(200).json({
+      message: 'Signed in successfully.',
+      token,
+      user: sanitizeUser(user),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * GET /api/auth/me
+ * Returns the currently authenticated user's profile from the verified JWT.
+ */
+export function me(req, res) {
+  return res.status(200).json({
+    user: sanitizeUser(req.user),
+  });
 }

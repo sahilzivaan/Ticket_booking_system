@@ -14,13 +14,14 @@ import { useApp } from '../context/AppContext';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login, showToast } = useApp();
+  const { login, demoLogin, showToast } = useApp();
 
   const [loginMode, setLoginMode] = useState('user'); // 'user' | 'admin'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
   const isAdmin = loginMode === 'admin';
@@ -41,11 +42,29 @@ export default function LoginPage() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
-    login(email.trim());
-    navigate(isAdmin ? '/admin/events' : '/events');
+    if (!validate() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const result = await login(email.trim(), password);
+      if (!result?.ok) {
+        if (result?.errors && Object.keys(result.errors).length > 0) {
+          setErrors((prev) => ({
+            ...prev,
+            ...(result.errors.email ? { email: result.errors.email } : {}),
+            ...(result.errors.password ? { password: result.errors.password } : {}),
+          }));
+        }
+        return;
+      }
+      const destination =
+        isAdmin || result.user?.role === 'admin' ? '/admin/events' : '/events';
+      navigate(destination);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDemoLogin = () => {
@@ -53,7 +72,7 @@ export default function LoginPage() {
     setEmail(demoEmail);
     setPassword('demo1234');
     setErrors({});
-    login(demoEmail);
+    demoLogin(demoEmail);
     navigate(isAdmin ? '/admin/events' : '/events');
   };
 
@@ -238,11 +257,18 @@ export default function LoginPage() {
             {/* Primary Submit */}
             <button
               type="submit"
-              className={`w-full inline-flex items-center justify-center gap-2 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer ${
+              disabled={isSubmitting}
+              className={`w-full inline-flex items-center justify-center gap-2 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
                 isAdmin ? 'gradient-vibrant' : 'gradient-primary'
               }`}
             >
-              <span>{isAdmin ? 'Sign In as Admin' : 'Sign In'}</span>
+              <span>
+                {isSubmitting
+                  ? 'Signing In...'
+                  : isAdmin
+                  ? 'Sign In as Admin'
+                  : 'Sign In'}
+              </span>
               <ArrowRight className="h-4 w-4" />
             </button>
 
