@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { INITIAL_EVENTS, INITIAL_BOOKINGS } from '../data/mockData';
+import { INITIAL_BOOKINGS } from '../data/mockData';
 import { showSwalToast } from '../utils/swal';
 import {
   normalizeEventCode,
@@ -18,14 +18,63 @@ const DEFAULT_USER = {
   initials: 'AR',
 };
 
+async function requestUpcomingEvents() {
+  const response = await fetch('/api/events');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to load upcoming events.');
+  }
+  return Array.isArray(data.events) ? data.events : [];
+}
+
 export function AppProvider({ children }) {
   const [user, setUser] = useState(DEFAULT_USER);
-  const [events, setEvents] = useState(INITIAL_EVENTS);
+  const [events, setEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState(null);
   const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
   const [toasts, setToasts] = useState([]);
 
   const showToast = useCallback((message, type = 'success') => {
     showSwalToast(message, type);
+  }, []);
+
+  const fetchEvents = useCallback(async () => {
+    setEventsLoading(true);
+    setEventsError(null);
+    try {
+      const loadedEvents = await requestUpcomingEvents();
+      setEvents(loadedEvents);
+    } catch (error) {
+      setEventsError(error?.message || 'Unable to load upcoming events.');
+    } finally {
+      setEventsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    requestUpcomingEvents()
+      .then((loadedEvents) => {
+        if (!cancelled) {
+          setEvents(loadedEvents);
+          setEventsError(null);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setEventsError(error?.message || 'Unable to load upcoming events.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setEventsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -431,6 +480,9 @@ export function AppProvider({ children }) {
       value={{
         user,
         events,
+        eventsLoading,
+        eventsError,
+        fetchEvents,
         bookings,
         toasts,
         showToast,

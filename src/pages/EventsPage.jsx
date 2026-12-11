@@ -16,6 +16,8 @@ import {
   Zap,
   Compass,
   Headphones,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -25,6 +27,7 @@ import SearchableSelect from '../components/SearchableSelect';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, CATEGORY_STYLES } from '../data/mockData';
+import { isEventPast, parseEventDateTime } from '../utils/bookingRules';
 
 const MAX_PRICE_LIMIT = 350;
 
@@ -56,7 +59,7 @@ const LUXURY_PERKS = [
 ];
 
 export default function EventsPage() {
-  const { user, events } = useApp();
+  const { user, events, eventsLoading, eventsError, fetchEvents } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramCategory = searchParams.get('category');
   const selectedCategory =
@@ -79,9 +82,8 @@ export default function EventsPage() {
   const [selectedVenue, setSelectedVenue] = useState('All Venues');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
-  const [maxPrice, setMaxPrice] = useState(MAX_PRICE_LIMIT);
+  const [maxPrice, setMaxPrice] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
 
   const resultsRef = useRef(null);
 
@@ -91,27 +93,42 @@ export default function EventsPage() {
     }
   }, [paramCategory]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 300);
-    return () => clearTimeout(timer);
-  }, []);
+  const upcomingEvents = useMemo(() => {
+    return events
+      .filter((ev) => !isEventPast(ev))
+      .sort((a, b) => {
+        const timeA = parseEventDateTime(a.date, a.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        const timeB = parseEventDateTime(b.date, b.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        return timeA - timeB;
+      });
+  }, [events]);
+
+  const maxPriceLimit = useMemo(() => {
+    const highest = upcomingEvents.reduce(
+      (max, ev) => Math.max(max, Number(ev.price) || 0),
+      MAX_PRICE_LIMIT
+    );
+    return Math.ceil(highest / 5) * 5;
+  }, [upcomingEvents]);
+
+  const effectiveMaxPrice = maxPrice ?? maxPriceLimit;
 
   const venueOptions = useMemo(() => {
-    const uniqueVenues = Array.from(new Set(events.map((ev) => ev.venue))).sort();
+    const uniqueVenues = Array.from(new Set(upcomingEvents.map((ev) => ev.venue))).sort();
     return ['All Venues', ...uniqueVenues];
-  }, [events]);
+  }, [upcomingEvents]);
 
   const featuredEvents = useMemo(() => {
-    return events.filter((ev) => ev.featured || ev.status === 'Trending').slice(0, 3);
-  }, [events]);
+    return upcomingEvents.filter((ev) => ev.featured || ev.status === 'Trending').slice(0, 3);
+  }, [upcomingEvents]);
 
-  const spotlightEvent = featuredEvents[0] || events[0] || null;
+  const spotlightEvent = featuredEvents[0] || upcomingEvents[0] || null;
   const isSpotlightSoldOut =
     spotlightEvent && (spotlightEvent.availableSeats === 0 || spotlightEvent.status === 'Sold Out');
 
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return events.filter((ev) => {
+    return upcomingEvents.filter((ev) => {
       if (q) {
         const matchesText =
           ev.name.toLowerCase().includes(q) ||
@@ -137,13 +154,21 @@ export default function EventsPage() {
         return false;
       }
 
-      if (ev.price > maxPrice) {
+      if (ev.price > effectiveMaxPrice) {
         return false;
       }
 
       return true;
     });
-  }, [events, searchQuery, selectedCategory, selectedVenue, fromDate, toDate, maxPrice]);
+  }, [
+    upcomingEvents,
+    searchQuery,
+    selectedCategory,
+    selectedVenue,
+    fromDate,
+    toDate,
+    effectiveMaxPrice,
+  ]);
 
   const hasActiveFilters =
     Boolean(searchQuery) ||
@@ -152,7 +177,7 @@ export default function EventsPage() {
     selectedVenue !== 'All Venues' ||
     Boolean(fromDate) ||
     Boolean(toDate) ||
-    maxPrice < MAX_PRICE_LIMIT;
+    (maxPrice !== null && maxPrice < maxPriceLimit);
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
@@ -166,15 +191,13 @@ export default function EventsPage() {
   };
 
   const handleClearFilters = () => {
-    setIsLoading(true);
     setSearchInput('');
     setSearchQuery('');
     setSelectedCategory('All');
     setSelectedVenue('All Venues');
     setFromDate('');
     setToDate('');
-    setMaxPrice(MAX_PRICE_LIMIT);
-    setTimeout(() => setIsLoading(false), 300);
+    setMaxPrice(null);
   };
 
   const leadFeatured = featuredEvents[0] || null;
@@ -528,7 +551,7 @@ export default function EventsPage() {
               <div className="flex items-center gap-3">
                 <span className="text-xs text-slate-500">
                   Showing <strong className="text-slate-900">{filteredEvents.length}</strong> of{' '}
-                  {events.length} events
+                  {upcomingEvents.length} upcoming events
                 </span>
                 {hasActiveFilters && (
                   <button
@@ -613,21 +636,21 @@ export default function EventsPage() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-600">Max Ticket Price</span>
                     <span className="font-semibold text-slate-900">
-                      ${maxPrice} {maxPrice === MAX_PRICE_LIMIT ? '(Any)' : ''}
+                      ${effectiveMaxPrice} {effectiveMaxPrice >= maxPriceLimit ? '(Any)' : ''}
                     </span>
                   </div>
                   <input
                     type="range"
                     min={0}
-                    max={MAX_PRICE_LIMIT}
+                    max={maxPriceLimit}
                     step={5}
-                    value={maxPrice}
+                    value={effectiveMaxPrice}
                     onChange={(e) => setMaxPrice(Number(e.target.value))}
                     className="w-full accent-teal-600 cursor-pointer"
                   />
                   <div className="flex justify-between text-[11px] text-slate-400">
                     <span>$0</span>
-                    <span>${MAX_PRICE_LIMIT}</span>
+                    <span>${maxPriceLimit}</span>
                   </div>
                 </div>
               </div>
@@ -641,10 +664,30 @@ export default function EventsPage() {
           </div>
         </section>
 
-        {/* Events Grid / Loading Skeleton / Empty State */}
+        {/* Events Grid / Loading Skeleton / Error / Empty State */}
         <section>
-          {isLoading ? (
+          {eventsLoading ? (
             <LoadingSkeleton count={6} />
+          ) : eventsError ? (
+            <div className="rounded-2xl bg-white/95 border border-rose-200/80 shadow-sm p-12 text-center flex flex-col items-center justify-center space-y-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 border border-rose-200">
+                <AlertCircle className="h-6 w-6 text-rose-500" />
+              </div>
+              <div className="space-y-1 max-w-md">
+                <h3 className="text-lg font-semibold tracking-tight text-slate-900">
+                  Unable to load upcoming events
+                </h3>
+                <p className="text-sm text-slate-500">{eventsError}</p>
+              </div>
+              <button
+                type="button"
+                onClick={fetchEvents}
+                className="inline-flex items-center gap-2 gradient-primary text-white hover:opacity-95 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Retry
+              </button>
+            </div>
           ) : filteredEvents.length === 0 ? (
             <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-12 text-center flex flex-col items-center justify-center space-y-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 border border-stone-200">
@@ -652,20 +695,26 @@ export default function EventsPage() {
               </div>
               <div className="space-y-1 max-w-md">
                 <h3 className="text-lg font-semibold tracking-tight text-slate-900">
-                  No events match your filters
+                  {upcomingEvents.length === 0
+                    ? 'No upcoming events scheduled'
+                    : 'No events match your filters'}
                 </h3>
                 <p className="text-sm text-slate-500">
-                  Try widening your date range, increasing the max price slider, or clearing active filters.
+                  {upcomingEvents.length === 0
+                    ? 'Check back soon for newly announced concerts, conferences, and live experiences.'
+                    : 'Try widening your date range, increasing the max price slider, or clearing active filters.'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="inline-flex items-center gap-2 gradient-primary text-white hover:opacity-95 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-all active:scale-[0.98] cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Clear Filters
-              </button>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="inline-flex items-center gap-2 gradient-primary text-white hover:opacity-95 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Clear Filters
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

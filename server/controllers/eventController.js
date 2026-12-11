@@ -1,4 +1,5 @@
 import { Event } from '../../database/models/index.js';
+import { isEventPast, parseEventDateTime } from '../../src/utils/bookingRules.js';
 
 const VALID_CATEGORIES = [
   'Music',
@@ -130,6 +131,87 @@ function validateCreateEventInput(body, currentUser) {
       description,
     },
   };
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * GET /api/events
+ * Returns a list of upcoming events (or all events when `upcoming=false` / `includePast=true`),
+ * sorted chronologically by event date and time.
+ */
+export async function listEvents(req, res, next) {
+  try {
+    const query = {};
+
+    const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+    if (category && category !== 'All') {
+      query.category = category;
+    }
+
+    const venue = typeof req.query.venue === 'string' ? req.query.venue.trim() : '';
+    if (venue && venue !== 'All Venues') {
+      query.venue = venue;
+    }
+
+    if (req.query.featured === 'true') {
+      query.featured = true;
+    }
+
+    const fromDate = typeof req.query.fromDate === 'string' ? req.query.fromDate.trim() : '';
+    const toDate = typeof req.query.toDate === 'string' ? req.query.toDate.trim() : '';
+    if (fromDate || toDate) {
+      query.date = {};
+      if (fromDate) query.date.$gte = fromDate;
+      if (toDate) query.date.$lte = toDate;
+    }
+
+    if (req.query.maxPrice !== undefined && req.query.maxPrice !== '') {
+      const maxPrice = Number(req.query.maxPrice);
+      if (Number.isFinite(maxPrice) && maxPrice >= 0) {
+        query.price = { $lte: maxPrice };
+      }
+    }
+
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), 'i');
+      query.$or = [
+        { name: regex },
+        { venue: regex },
+        { category: regex },
+        { code: regex },
+      ];
+    }
+
+    const docs = await Event.find(query).lean();
+
+    const includePast =
+      req.query.upcoming === 'false' || req.query.includePast === 'true';
+    const nowMs = Date.now();
+
+    const filtered = includePast
+      ? docs
+      : docs.filter((doc) => !isEventPast(doc, nowMs));
+
+    filtered.sort((a, b) => {
+      const timeA = parseEventDateTime(a.date, a.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+      const timeB = parseEventDateTime(b.date, b.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+      if (timeA !== timeB) return timeA - timeB;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+
+    const events = filtered.map(sanitizeEvent);
+
+    return res.status(200).json({
+      events,
+      total: events.length,
+    });
+  } catch (error) {
+    return next(error);
+  }
 }
 
 /**
