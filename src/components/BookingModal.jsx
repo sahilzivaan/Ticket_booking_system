@@ -12,6 +12,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { showSuccessAlert } from '../utils/swal';
 import { isEventPast } from '../utils/bookingRules';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 export default function BookingModal({ event, isOpen, onClose }) {
   const { bookEvent } = useApp();
@@ -27,6 +28,8 @@ export default function BookingModal({ event, isOpen, onClose }) {
       setIsSubmitting(false);
     }
   }
+
+  useBodyScrollLock(Boolean(isOpen && event));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -88,14 +91,14 @@ export default function BookingModal({ event, isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 bg-slate-900/40 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden"
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-sm"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Image Banner */}

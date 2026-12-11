@@ -33,6 +33,7 @@ import AdminEventFormFields, {
 } from '../components/AdminEventFormFields';
 import { normalizeEventCode } from '../utils/bookingRules';
 import { showConfirmDialog } from '../utils/swal';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const STATUS_BADGE_STYLES = {
   Trending: 'bg-orange-50 text-orange-700 border-orange-200',
@@ -41,6 +42,8 @@ const STATUS_BADGE_STYLES = {
 };
 
 function Modal({ isOpen, onClose, title, subtitle, maxWidth = 'max-w-2xl', children }) {
+  useBodyScrollLock(isOpen);
+
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -53,7 +56,7 @@ function Modal({ isOpen, onClose, title, subtitle, maxWidth = 'max-w-2xl', child
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-900/40 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -100,6 +103,8 @@ export default function AdminEventsPage() {
 
   const [activeTab, setActiveTab] = useState('events');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useBodyScrollLock(mobileMenuOpen);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
 

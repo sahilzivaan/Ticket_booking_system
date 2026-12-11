@@ -29,6 +29,7 @@ import { useApp } from '../context/AppContext';
 import { CATEGORY_STYLES } from '../data/mockData';
 import { showConfirmDialog } from '../utils/swal';
 import { isBookingOwner, isEventPast } from '../utils/bookingRules';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const FILTER_TABS = ['All', 'Confirmed', 'Cancelled'];
 
@@ -135,6 +136,8 @@ export default function MyBookingsPage() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBooking, setSelectedBooking] = useState(null);
+
+  useBodyScrollLock(Boolean(selectedBooking));
 
   useEffect(() => {
     const token = localStorage.getItem('pulsestage_token');
@@ -635,14 +638,14 @@ export default function MyBookingsPage() {
       {/* Ticket Pass / Booking Details Modal */}
       {selectedBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-900/45 p-4 backdrop-blur-sm"
           onClick={() => setSelectedBooking(null)}
           role="dialog"
           aria-modal="true"
           aria-labelledby="ticket-pass-title"
         >
           <div
-            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-stone-200 bg-white text-slate-900 shadow-sm"
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-stone-200 bg-white text-slate-900 shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Pass Banner */}
