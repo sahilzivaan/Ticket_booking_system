@@ -59,7 +59,7 @@ const LUXURY_PERKS = [
 ];
 
 export default function EventsPage() {
-  const { user, events, eventsLoading, eventsError, fetchEvents } = useApp();
+  const { user, events, eventsLoading, eventsError, fetchEvents, searchEvents } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramCategory = searchParams.get('category');
   const selectedCategory =
@@ -84,6 +84,7 @@ export default function EventsPage() {
   const [toDate, setToDate] = useState('');
   const [maxPrice, setMaxPrice] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [apiSearchResults, setApiSearchResults] = useState(null);
 
   const resultsRef = useRef(null);
 
@@ -179,6 +180,57 @@ export default function EventsPage() {
     Boolean(toDate) ||
     (maxPrice !== null && maxPrice < maxPriceLimit);
 
+  useEffect(() => {
+    if (!hasActiveFilters) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const results = await searchEvents(
+          {
+            search: searchQuery.trim(),
+            category: selectedCategory,
+            venue: selectedVenue,
+            fromDate,
+            toDate,
+            maxPrice: maxPrice !== null && maxPrice < maxPriceLimit ? maxPrice : undefined,
+          },
+          controller.signal
+        );
+        setApiSearchResults(results);
+      } catch (error) {
+        if (error?.name !== 'AbortError') {
+          setApiSearchResults(null);
+        }
+      }
+    }, 200);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    hasActiveFilters,
+    searchEvents,
+    searchQuery,
+    selectedCategory,
+    selectedVenue,
+    fromDate,
+    toDate,
+    maxPrice,
+    maxPriceLimit,
+  ]);
+
+  const displayedEvents = useMemo(() => {
+    if (!hasActiveFilters || apiSearchResults === null) {
+      return filteredEvents;
+    }
+    const localById = new Map(events.map((ev) => [ev.id, ev]));
+    return apiSearchResults.map((ev) => localById.get(ev.id) || ev);
+  }, [hasActiveFilters, apiSearchResults, filteredEvents, events]);
+
   const handleHeroSearch = (e) => {
     e.preventDefault();
     setSearchQuery(searchInput);
@@ -198,6 +250,7 @@ export default function EventsPage() {
     setFromDate('');
     setToDate('');
     setMaxPrice(null);
+    setApiSearchResults(null);
   };
 
   const leadFeatured = featuredEvents[0] || null;
@@ -550,7 +603,7 @@ export default function EventsPage() {
 
               <div className="flex items-center gap-3">
                 <span className="text-xs text-slate-500">
-                  Showing <strong className="text-slate-900">{filteredEvents.length}</strong> of{' '}
+                  Showing <strong className="text-slate-900">{displayedEvents.length}</strong> of{' '}
                   {upcomingEvents.length} upcoming events
                 </span>
                 {hasActiveFilters && (
@@ -688,7 +741,7 @@ export default function EventsPage() {
                 Retry
               </button>
             </div>
-          ) : filteredEvents.length === 0 ? (
+          ) : displayedEvents.length === 0 ? (
             <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-12 text-center flex flex-col items-center justify-center space-y-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 border border-stone-200">
                 <SearchX className="h-6 w-6 text-slate-400" />
@@ -718,7 +771,7 @@ export default function EventsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredEvents.map((event) => (
+              {displayedEvents.map((event) => (
                 <EventCard
                   key={event.id}
                   event={event}

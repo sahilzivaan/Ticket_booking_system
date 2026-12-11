@@ -52,6 +52,31 @@ export function AppProvider({ children }) {
     }
   }, []);
 
+  const searchEvents = useCallback(async (filters = {}, signal) => {
+    const params = new URLSearchParams();
+    if (filters.search) params.set('search', filters.search);
+    if (filters.name) params.set('name', filters.name);
+    if (filters.venue && filters.venue !== 'All Venues') params.set('venue', filters.venue);
+    if (filters.category && filters.category !== 'All') params.set('category', filters.category);
+    if (filters.fromDate) params.set('fromDate', filters.fromDate);
+    if (filters.toDate) params.set('toDate', filters.toDate);
+    if (filters.minPrice !== undefined && filters.minPrice !== '') {
+      params.set('minPrice', String(filters.minPrice));
+    }
+    if (filters.maxPrice !== undefined && filters.maxPrice !== '') {
+      params.set('maxPrice', String(filters.maxPrice));
+    }
+
+    const query = params.toString();
+    const url = query ? `/api/events/search?${query}` : '/api/events/search';
+    const response = await fetch(url, { signal });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to search events.');
+    }
+    return Array.isArray(data.events) ? data.events : [];
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     requestUpcomingEvents()
@@ -483,6 +508,7 @@ export function AppProvider({ children }) {
         eventsLoading,
         eventsError,
         fetchEvents,
+        searchEvents,
         bookings,
         toasts,
         showToast,

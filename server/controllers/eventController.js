@@ -137,6 +137,112 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function buildEventQuery(params = {}) {
+  const errors = {};
+  const query = {};
+
+  const category = typeof params.category === 'string' ? params.category.trim() : '';
+  if (category && category.toLowerCase() !== 'all') {
+    query.category = new RegExp(`^${escapeRegex(category)}$`, 'i');
+  }
+
+  const venue = typeof params.venue === 'string' ? params.venue.trim() : '';
+  if (venue && venue.toLowerCase() !== 'all venues') {
+    query.venue = new RegExp(escapeRegex(venue), 'i');
+  }
+
+  const name = typeof params.name === 'string' ? params.name.trim() : '';
+  if (name) {
+    query.name = new RegExp(escapeRegex(name), 'i');
+  }
+
+  if (params.featured === 'true') {
+    query.featured = true;
+  }
+
+  const fromDate =
+    typeof (params.fromDate ?? params.startDate ?? params.dateFrom) === 'string'
+      ? (params.fromDate ?? params.startDate ?? params.dateFrom).trim()
+      : '';
+  const toDate =
+    typeof (params.toDate ?? params.endDate ?? params.dateTo) === 'string'
+      ? (params.toDate ?? params.endDate ?? params.dateTo).trim()
+      : '';
+
+  if (fromDate && toDate && fromDate > toDate) {
+    errors.dateRange = 'fromDate cannot be after toDate.';
+  } else if (fromDate || toDate) {
+    query.date = {};
+    if (fromDate) query.date.$gte = fromDate;
+    if (toDate) query.date.$lte = toDate;
+  }
+
+  const hasMinPrice = params.minPrice !== undefined && params.minPrice !== '';
+  const hasMaxPrice = params.maxPrice !== undefined && params.maxPrice !== '';
+  const minPrice = hasMinPrice ? Number(params.minPrice) : null;
+  const maxPrice = hasMaxPrice ? Number(params.maxPrice) : null;
+
+  if (hasMinPrice && (!Number.isFinite(minPrice) || minPrice < 0)) {
+    errors.minPrice = 'minPrice must be a valid non-negative number.';
+  }
+  if (hasMaxPrice && (!Number.isFinite(maxPrice) || maxPrice < 0)) {
+    errors.maxPrice = 'maxPrice must be a valid non-negative number.';
+  }
+  if (
+    minPrice !== null &&
+    maxPrice !== null &&
+    Number.isFinite(minPrice) &&
+    Number.isFinite(maxPrice) &&
+    minPrice > maxPrice
+  ) {
+    errors.priceRange = 'minPrice cannot exceed maxPrice.';
+  }
+
+  if (!errors.minPrice && !errors.maxPrice && !errors.priceRange && (minPrice !== null || maxPrice !== null)) {
+    query.price = {};
+    if (minPrice !== null) query.price.$gte = minPrice;
+    if (maxPrice !== null) query.price.$lte = maxPrice;
+  }
+
+  const search = typeof (params.search ?? params.q) === 'string' ? (params.search ?? params.q).trim() : '';
+  if (search) {
+    const regex = new RegExp(escapeRegex(search), 'i');
+    query.$or = [
+      { name: regex },
+      { venue: regex },
+      { category: regex },
+      { code: regex },
+    ];
+  }
+
+  const includePast = params.upcoming === 'false' || params.includePast === 'true';
+
+  return { query, includePast, errors };
+}
+
+async function fetchMatchingEvents(params) {
+  const { query, includePast, errors } = buildEventQuery(params);
+  if (Object.keys(errors).length > 0) {
+    return { errors, events: null };
+  }
+
+  const docs = await Event.find(query).lean();
+  const nowMs = Date.now();
+
+  const filtered = includePast
+    ? docs
+    : docs.filter((doc) => !isEventPast(doc, nowMs));
+
+  filtered.sort((a, b) => {
+    const timeA = parseEventDateTime(a.date, a.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+    const timeB = parseEventDateTime(b.date, b.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+    if (timeA !== timeB) return timeA - timeB;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  });
+
+  return { errors: null, events: filtered.map(sanitizeEvent) };
+}
+
 /**
  * GET /api/events
  * Returns a list of upcoming events (or all events when `upcoming=false` / `includePast=true`),
@@ -144,66 +250,33 @@ function escapeRegex(value) {
  */
 export async function listEvents(req, res, next) {
   try {
-    const query = {};
-
-    const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
-    if (category && category !== 'All') {
-      query.category = category;
+    const { errors, events } = await fetchMatchingEvents(req.query);
+    if (errors) {
+      const firstError = Object.values(errors)[0] || 'Invalid query parameters.';
+      return res.status(400).json({ message: firstError, errors });
     }
 
-    const venue = typeof req.query.venue === 'string' ? req.query.venue.trim() : '';
-    if (venue && venue !== 'All Venues') {
-      query.venue = venue;
-    }
-
-    if (req.query.featured === 'true') {
-      query.featured = true;
-    }
-
-    const fromDate = typeof req.query.fromDate === 'string' ? req.query.fromDate.trim() : '';
-    const toDate = typeof req.query.toDate === 'string' ? req.query.toDate.trim() : '';
-    if (fromDate || toDate) {
-      query.date = {};
-      if (fromDate) query.date.$gte = fromDate;
-      if (toDate) query.date.$lte = toDate;
-    }
-
-    if (req.query.maxPrice !== undefined && req.query.maxPrice !== '') {
-      const maxPrice = Number(req.query.maxPrice);
-      if (Number.isFinite(maxPrice) && maxPrice >= 0) {
-        query.price = { $lte: maxPrice };
-      }
-    }
-
-    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
-    if (search) {
-      const regex = new RegExp(escapeRegex(search), 'i');
-      query.$or = [
-        { name: regex },
-        { venue: regex },
-        { category: regex },
-        { code: regex },
-      ];
-    }
-
-    const docs = await Event.find(query).lean();
-
-    const includePast =
-      req.query.upcoming === 'false' || req.query.includePast === 'true';
-    const nowMs = Date.now();
-
-    const filtered = includePast
-      ? docs
-      : docs.filter((doc) => !isEventPast(doc, nowMs));
-
-    filtered.sort((a, b) => {
-      const timeA = parseEventDateTime(a.date, a.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
-      const timeB = parseEventDateTime(b.date, b.time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
-      if (timeA !== timeB) return timeA - timeB;
-      return String(a.name || '').localeCompare(String(b.name || ''));
+    return res.status(200).json({
+      events,
+      total: events.length,
     });
+  } catch (error) {
+    return next(error);
+  }
+}
 
-    const events = filtered.map(sanitizeEvent);
+/**
+ * GET /api/events/search
+ * Searches events by name, venue, category, date range (fromDate/toDate),
+ * or price range (minPrice/maxPrice).
+ */
+export async function searchEvents(req, res, next) {
+  try {
+    const { errors, events } = await fetchMatchingEvents(req.query);
+    if (errors) {
+      const firstError = Object.values(errors)[0] || 'Invalid search parameters.';
+      return res.status(400).json({ message: firstError, errors });
+    }
 
     return res.status(200).json({
       events,
