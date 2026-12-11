@@ -48,7 +48,8 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      const result = await login(email.trim(), password);
+      const loginAs = isAdmin ? 'admin' : 'user';
+      const result = await login(email.trim(), password, loginAs);
       if (!result?.ok) {
         if (result?.errors && Object.keys(result.errors).length > 0) {
           setErrors((prev) => ({
@@ -60,7 +61,7 @@ export default function LoginPage() {
         return;
       }
       const destination =
-        isAdmin || result.user?.role === 'admin' ? '/admin/events' : '/events';
+        result.user?.role === 'admin' ? '/admin/events' : '/events';
       navigate(destination);
     } finally {
       setIsSubmitting(false);
@@ -68,11 +69,12 @@ export default function LoginPage() {
   };
 
   const handleDemoLogin = () => {
+    const loginAs = isAdmin ? 'admin' : 'user';
     const demoEmail = isAdmin ? 'admin@pulsestage.io' : 'alex@pulsestage.io';
     setEmail(demoEmail);
     setPassword('demo1234');
     setErrors({});
-    demoLogin(demoEmail);
+    demoLogin(demoEmail, loginAs);
     navigate(isAdmin ? '/admin/events' : '/events');
   };
 

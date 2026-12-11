@@ -62,7 +62,7 @@ export function AppProvider({ children }) {
   }, []);
 
   const demoLogin = useCallback(
-    (email) => {
+    (email, loginAs = 'user') => {
       const displayName = email
         .split('@')[0]
         .replace(/[._-]/g, ' ')
@@ -73,25 +73,31 @@ export function AppProvider({ children }) {
         .join('')
         .slice(0, 2)
         .toUpperCase();
+      const role = loginAs === 'admin' ? 'admin' : 'user';
       setUser({
         id: `usr-${email.trim().toLowerCase()}`,
-        name: displayName || 'Alex Rivera',
+        name: displayName || (role === 'admin' ? 'PulseStage Admin' : 'Alex Rivera'),
         email,
-        role: email.startsWith('admin') ? 'admin' : 'Event Explorer & Admin',
-        initials: initials || 'AR',
+        role,
+        initials: initials || (role === 'admin' ? 'PA' : 'AR'),
       });
-      showToast(`Welcome back, ${displayName || 'Alex'}!`, 'success');
+      showToast(
+        role === 'admin'
+          ? `Welcome back, ${displayName || 'Admin'} (Admin)!`
+          : `Welcome back, ${displayName || 'Alex'}!`,
+        'success'
+      );
     },
     [showToast]
   );
 
   const login = useCallback(
-    async (email, password) => {
+    async (email, password, loginAs = 'user') => {
       try {
         const response = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ email, password, loginAs }),
         });
 
         const data = await response.json().catch(() => ({}));
@@ -100,6 +106,16 @@ export function AppProvider({ children }) {
           const message = data.message || 'Invalid email or password.';
           showToast(message, 'error');
           return { ok: false, message, errors: data.errors || {} };
+        }
+
+        if (loginAs === 'admin' && data.user?.role !== 'admin') {
+          const message = 'Access denied. Admin privileges are required.';
+          showToast(message, 'error');
+          return {
+            ok: false,
+            message,
+            errors: { email: 'This account does not have admin privileges.' },
+          };
         }
 
         if (data.token) {

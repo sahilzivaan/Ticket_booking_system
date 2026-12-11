@@ -1,12 +1,20 @@
 import { connectDB, disconnectDB } from './connection.js';
 import { User, Event, Booking } from './models/index.js';
 import { INITIAL_EVENTS, INITIAL_BOOKINGS } from '../src/data/mockData.js';
+import { hashPassword } from '../server/utils/auth.js';
 
 const DEFAULT_USER = {
   name: 'Alex Rivera',
   email: 'alex@pulsestage.io',
-  role: 'admin',
+  role: 'user',
   initials: 'AR',
+};
+
+const DEFAULT_ADMIN = {
+  name: 'PulseStage Admin',
+  email: 'admin@pulsestage.io',
+  role: 'admin',
+  initials: 'PA',
 };
 
 /**
@@ -26,9 +34,17 @@ async function seed() {
     ]);
   }
 
+  const defaultPasswordHash = await hashPassword('demo1234');
+
   const user = await User.findOneAndUpdate(
     { email: DEFAULT_USER.email },
-    { $setOnInsert: DEFAULT_USER },
+    { $setOnInsert: { ...DEFAULT_USER, passwordHash: defaultPasswordHash } },
+    { upsert: true, returnDocument: 'after' }
+  );
+
+  await User.findOneAndUpdate(
+    { email: DEFAULT_ADMIN.email },
+    { $setOnInsert: { ...DEFAULT_ADMIN, passwordHash: defaultPasswordHash } },
     { upsert: true, returnDocument: 'after' }
   );
 

@@ -106,6 +106,7 @@ function validateLoginInput(body) {
   const errors = {};
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
   const password = typeof body?.password === 'string' ? body.password : '';
+  const loginAs = body?.loginAs === 'admin' || body?.role === 'admin' ? 'admin' : 'user';
 
   if (!email) {
     errors.email = 'Email address is required.';
@@ -122,16 +123,18 @@ function validateLoginInput(body) {
     errors,
     email,
     password,
+    loginAs,
   };
 }
 
 /**
  * POST /api/auth/login
  * Authenticates an existing user by email & password and returns a JWT + user profile.
+ * When `loginAs === 'admin'`, verifies that the account has the `admin` role.
  */
 export async function login(req, res, next) {
   try {
-    const { isValid, errors, email, password } = validateLoginInput(req.body);
+    const { isValid, errors, email, password, loginAs } = validateLoginInput(req.body);
     if (!isValid) {
       const firstError = Object.values(errors)[0] || 'Invalid login credentials.';
       return res.status(400).json({ message: firstError, errors });
@@ -147,6 +150,13 @@ export async function login(req, res, next) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
+    if (loginAs === 'admin' && user.role !== 'admin') {
+      return res.status(403).json({
+        message: 'Access denied. Admin privileges are required to sign in here.',
+        errors: { email: 'This account does not have admin privileges.' },
+      });
+    }
+
     const token = signToken({
       sub: user._id.toString(),
       email: user.email,
@@ -154,7 +164,10 @@ export async function login(req, res, next) {
     });
 
     return res.status(200).json({
-      message: 'Signed in successfully.',
+      message:
+        user.role === 'admin'
+          ? 'Signed in as admin successfully.'
+          : 'Signed in successfully.',
       token,
       user: sanitizeUser(user),
     });
