@@ -91,7 +91,7 @@ export default function BookingModal({ event, isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 bg-slate-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-3 sm:p-4 bg-slate-900/40 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -102,7 +102,7 @@ export default function BookingModal({ event, isOpen, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Image Banner */}
-        <div className="relative h-40 w-full bg-slate-100 overflow-hidden">
+        <div className="relative h-36 sm:h-40 w-full bg-slate-100 overflow-hidden">
           {event.image ? (
             <img
               src={event.image}
@@ -118,19 +118,19 @@ export default function BookingModal({ event, isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="absolute top-3 right-3 p-2 rounded-lg bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 border border-slate-200/80 shadow-sm transition-colors"
+            className="absolute top-3 right-3 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-lg bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 border border-slate-200/80 shadow-sm transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="absolute bottom-3 left-5 right-5 flex items-end justify-between gap-3">
-            <div>
+          <div className="absolute bottom-3 left-4 right-4 sm:left-5 sm:right-5 flex items-end justify-between gap-3">
+            <div className="min-w-0">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-white/90 text-teal-700 border border-teal-200/80 mb-1.5">
                 {event.code}
               </span>
               <h2
                 id="booking-modal-title"
-                className="text-xl font-bold tracking-tight text-white line-clamp-1"
+                className="text-lg sm:text-xl font-bold tracking-tight text-white line-clamp-1"
               >
                 {event.name}
               </h2>
@@ -139,20 +139,20 @@ export default function BookingModal({ event, isOpen, onClose }) {
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
           {/* Event Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Calendar className="w-4 h-4 text-teal-600 shrink-0" />
               <span>{event.date}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Clock className="w-4 h-4 text-sky-600 shrink-0" />
               <span>{event.time}</span>
             </div>
-            <div className="flex items-center gap-2 sm:col-span-2">
+            <div className="flex items-center gap-2 sm:col-span-2 min-w-0">
               <MapPin className="w-4 h-4 text-orange-500 shrink-0" />
-              <span className="truncate">{event.venue}</span>
+              <span className="truncate min-w-0">{event.venue}</span>
             </div>
             <div className="flex items-center gap-2 sm:col-span-2 pt-1 border-t border-slate-200/80">
               <Users className="w-4 h-4 text-teal-600 shrink-0" />
@@ -164,8 +164,8 @@ export default function BookingModal({ event, isOpen, onClose }) {
           </div>
 
           {/* Ticket Quantity Selector */}
-          <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div>
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-900">
                 Number of Tickets
               </p>
@@ -174,13 +174,13 @@ export default function BookingModal({ event, isOpen, onClose }) {
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={handleDecrement}
                 disabled={isBookingDisabled || ticketCount <= 1}
                 aria-label="Decrease ticket quantity"
-                className="w-9 h-9 rounded-lg flex items-center justify-center bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -194,7 +194,7 @@ export default function BookingModal({ event, isOpen, onClose }) {
                 onClick={handleIncrement}
                 disabled={isBookingDisabled || ticketCount >= maxSeats}
                 aria-label="Increase ticket quantity"
-                className="w-9 h-9 rounded-lg flex items-center justify-center bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -217,11 +217,11 @@ export default function BookingModal({ event, isOpen, onClose }) {
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200/80">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-200/80">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition-all"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition-all"
             >
               Close
             </button>
@@ -230,7 +230,7 @@ export default function BookingModal({ event, isOpen, onClose }) {
               type="button"
               disabled={isBookingDisabled || isSubmitting}
               onClick={handleConfirm}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white gradient-primary border border-transparent hover:opacity-95 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white gradient-primary border border-transparent hover:opacity-95 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
             >
               <Ticket className="w-4 h-4" />
               {isPastEvent

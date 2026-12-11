@@ -29,7 +29,7 @@ export default function ToastContainer() {
     <div
       aria-live="polite"
       aria-label="Notifications"
-      className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 w-full max-w-sm pointer-events-none px-4 sm:px-0"
+      className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2.5 sm:w-full sm:max-w-sm pointer-events-none"
     >
       {toasts.map((toast) => {
         const config = TOAST_STYLES[toast.type] || TOAST_STYLES.info;
@@ -42,14 +42,14 @@ export default function ToastContainer() {
             className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl backdrop-blur-md border shadow-sm transition-all duration-200 ${config.container}`}
           >
             <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${config.iconClass}`} />
-            <p className="text-sm text-slate-800 flex-1 leading-snug">
+            <p className="text-sm text-slate-800 flex-1 min-w-0 leading-snug break-words">
               {toast.message}
             </p>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="text-slate-400 hover:text-slate-700 transition-colors shrink-0"
+              className="text-slate-400 hover:text-slate-700 transition-colors shrink-0 p-1 -m-1 rounded-md"
             >
               <X className="w-4 h-4" />
             </button>

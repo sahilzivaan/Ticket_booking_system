@@ -56,22 +56,22 @@ function Modal({ isOpen, onClose, title, subtitle, maxWidth = 'max-w-2xl', child
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-900/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-900/40 p-3 sm:p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`relative max-h-[90vh] w-full ${maxWidth} overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm`}
+        className={`relative max-h-[90vh] w-full min-w-0 ${maxWidth} overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-slate-900 shadow-sm`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-5 flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+        <div className="mb-4 sm:mb-5 flex items-start justify-between gap-3 sm:gap-4 border-b border-slate-200 pb-3.5 sm:pb-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 break-words">
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+              <p className="mt-1 text-sm text-slate-500 break-words">{subtitle}</p>
             )}
           </div>
           <button
@@ -350,7 +350,7 @@ export default function AdminEventsPage() {
         >
           <div className="fixed inset-0 bg-slate-900/45 backdrop-blur-sm" />
           <aside
-            className="relative z-10 w-72 gradient-luxury-footer border-r border-white/15"
+            className="relative z-10 h-full w-72 max-w-[85vw] overflow-y-auto gradient-luxury-footer border-r border-white/15"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -370,30 +370,30 @@ export default function AdminEventsPage() {
       <div className="flex-1 min-w-0">
         {/* Mobile Top Bar */}
         <header className="flex items-center justify-between border-b border-stone-200/80 bg-white/90 backdrop-blur-md px-4 py-3.5 shadow-sm lg:hidden">
-          <div className="flex items-center gap-2.5">
-            <div className="gradient-vibrant flex h-8 w-8 items-center justify-center rounded-lg text-white">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="gradient-vibrant flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white">
               <Sparkles className="h-4 w-4" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-slate-900">
+            <span className="truncate text-sm font-bold tracking-tight text-slate-900">
               PulseStage Admin
             </span>
           </div>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-slate-700 hover:bg-stone-50"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-slate-700 hover:bg-stone-50"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
           </button>
         </header>
 
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8">
           {/* Header Banner */}
-          <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div>
+          <div className="mb-6 sm:mb-8 flex flex-col gap-4 rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-700">
-                <Sparkles className="h-3 w-3 text-amber-500" />
+                <Sparkles className="h-3 w-3 shrink-0 text-amber-500" />
                 {activeTab === 'bookings' ? 'Reservations Hub' : 'Control Center'}
               </div>
               <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -408,7 +408,7 @@ export default function AdminEventsPage() {
             <button
               type="button"
               onClick={openAddModal}
-              className="gradient-coral inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
+              className="gradient-coral inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               Add New Event
@@ -416,13 +416,13 @@ export default function AdminEventsPage() {
           </div>
 
           {/* 4 Dashboard Statistics Cards */}
-          <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-teal-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
+          <section className="mb-6 sm:mb-8 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-teal-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Events
                 </span>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
                   <CalendarDays className="h-5 w-5" />
                 </span>
               </div>
@@ -434,12 +434,12 @@ export default function AdminEventsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-indigo-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-indigo-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Upcoming Events
                 </span>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
                   <Flame className="h-5 w-5" />
                 </span>
               </div>
@@ -451,12 +451,12 @@ export default function AdminEventsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-emerald-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-emerald-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Seats
                 </span>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
                   <Armchair className="h-5 w-5" />
                 </span>
               </div>
@@ -468,12 +468,12 @@ export default function AdminEventsPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-stone-200/80 border-t-2 border-t-amber-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-amber-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Bookings
                 </span>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
                   <Users className="h-5 w-5" />
                 </span>
               </div>
@@ -489,12 +489,92 @@ export default function AdminEventsPage() {
           {activeTab === 'bookings' ? (
             /* User Bookings Tab View */
             <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-              <div className="border-b border-slate-200 px-6 py-4">
+              <div className="border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4">
                 <h2 className="text-base font-semibold text-slate-900">
                   All User Bookings
                 </h2>
               </div>
-              <div className="overflow-x-auto">
+
+              {/* Mobile Bookings Cards */}
+              <div className="divide-y divide-slate-200/80 md:hidden">
+                {bookings.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-sm text-slate-500">
+                    No customer bookings found.
+                  </div>
+                ) : (
+                  bookings.map((bk) => {
+                    const isConfirmed = bk.status === 'Confirmed';
+                    return (
+                      <div key={bk.id} className="p-4 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-semibold text-slate-700">
+                            {bk.id}
+                          </span>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                              isConfirmed
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : 'border-rose-200 bg-rose-50 text-rose-700'
+                            }`}
+                          >
+                            {isConfirmed ? (
+                              <CheckCircle2 className="h-3 w-3" />
+                            ) : (
+                              <XCircle className="h-3 w-3" />
+                            )}
+                            {bk.status}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 break-words">
+                            {bk.eventName}
+                          </p>
+                          <p className="text-xs font-mono text-slate-500">
+                            {bk.eventCode}
+                          </p>
+                        </div>
+
+                        <div className="min-w-0 text-xs">
+                          <p className="font-medium text-slate-900 break-words">
+                            {bk.customerName}
+                          </p>
+                          <p className="text-slate-500 break-all">
+                            {bk.customerEmail}
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2.5 text-xs">
+                          <div className="min-w-0">
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                              Date
+                            </p>
+                            <p className="font-medium text-slate-800">{bk.eventDate}</p>
+                            <p className="text-slate-500">{bk.eventTime}</p>
+                          </div>
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                              Tickets
+                            </p>
+                            <p className="font-semibold text-slate-900">{bk.tickets}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                              Total
+                            </p>
+                            <p className="font-semibold text-slate-900">
+                              ${bk.totalAmount.toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Desktop / Tablet Bookings Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-medium uppercase tracking-wider text-slate-600">
                     <tr>
@@ -573,18 +653,18 @@ export default function AdminEventsPage() {
             /* Overview / Manage Events View */
             <section className="space-y-4">
               {/* Filter Bar */}
-              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <div className="relative flex-1">
+              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1 min-w-0">
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search events by name, code, or venue..."
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                    className="w-full min-w-0 rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
                   />
                 </div>
-                <div className="w-full sm:w-56">
+                <div className="w-full sm:w-56 shrink-0">
                   <SearchableSelect
                     options={CATEGORIES}
                     value={categoryFilter}
@@ -594,9 +674,154 @@ export default function AdminEventsPage() {
                 </div>
               </div>
 
-              {/* Events Table */}
+              {/* Events List (Mobile Cards) & Table (Tablet/Desktop) */}
               <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
-                <div className="overflow-x-auto">
+                {/* Mobile Card View */}
+                <div className="divide-y divide-stone-200/70 md:hidden">
+                  {filteredEvents.length === 0 ? (
+                    <div className="px-4 py-10 text-center text-sm text-slate-500">
+                      No events match your current search or category filter.
+                    </div>
+                  ) : (
+                    filteredEvents.map((ev) => {
+                      const categoryClass =
+                        CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other;
+                      const statusClass =
+                        STATUS_BADGE_STYLES[ev.status] ||
+                        STATUS_BADGE_STYLES.Upcoming;
+                      const seatPct =
+                        ev.totalSeats > 0
+                          ? Math.round((ev.availableSeats / ev.totalSeats) * 100)
+                          : 0;
+                      return (
+                        <div key={ev.id} className="p-4 space-y-3.5">
+                          <div className="flex items-start gap-3">
+                            <img
+                              src={ev.image}
+                              alt={ev.name}
+                              className="h-14 w-16 shrink-0 rounded-lg border border-stone-200 object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-start justify-between gap-1.5">
+                                <p className="font-semibold text-slate-900 break-words">
+                                  {ev.name}
+                                </p>
+                                <span
+                                  className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusClass}`}
+                                >
+                                  {ev.status}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                                {ev.code}
+                              </p>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                                <span
+                                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${categoryClass}`}
+                                >
+                                  {ev.category}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-1.5 text-xs text-slate-600">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <span className="min-w-0 break-words">{ev.venue}</span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-stone-200/70 bg-stone-50/70 p-3 text-xs">
+                            <div className="min-w-0">
+                              <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                                Date &amp; Time
+                              </p>
+                              <p className="font-medium text-slate-900">{ev.date}</p>
+                              <p className="text-slate-500">{ev.time}</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                                Ticket Price
+                              </p>
+                              <p className="text-sm font-bold text-slate-900">
+                                ${ev.price}
+                              </p>
+                            </div>
+                            <div className="col-span-2 pt-1">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-slate-500">Available Seats</span>
+                                <span className="font-semibold text-slate-900">
+                                  {ev.availableSeats}{' '}
+                                  <span className="font-normal text-slate-500">
+                                    / {ev.totalSeats}
+                                  </span>
+                                </span>
+                              </div>
+                              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    ev.availableSeats === 0
+                                      ? 'bg-rose-400'
+                                      : 'gradient-primary'
+                                  }`}
+                                  style={{ width: `${seatPct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setViewTarget(ev)}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100 cursor-pointer"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEditPage(ev)}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openSeatsModal(ev)}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-100 cursor-pointer"
+                            >
+                              <Armchair className="h-3.5 w-3.5" />
+                              Add Seats
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const confirmed = await showConfirmDialog({
+                                  title: 'Delete this event?',
+                                  text: `"${ev.name}" (${ev.code}) will be permanently removed from the catalog.`,
+                                  confirmButtonText: 'Yes, Delete Event',
+                                  cancelButtonText: 'Cancel',
+                                  danger: true,
+                                });
+                                if (confirmed) {
+                                  deleteEvent(ev.id);
+                                }
+                              }}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop / Tablet Table */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className="border-b border-stone-200 bg-stone-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                       <tr>
@@ -772,17 +997,17 @@ export default function AdminEventsPage() {
             setFormData={setFormData}
             formErrors={formErrors}
           />
-          <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
             <button
               type="button"
               onClick={() => setIsAddOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              className="w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-lg gradient-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg gradient-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" />
               Create Event
@@ -854,7 +1079,7 @@ export default function AdminEventsPage() {
                     {seatsError}
                   </p>
                 )}
-                <div className="mt-2.5 flex items-center gap-2">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   {[25, 50, 100].map((preset) => (
                     <button
                       key={preset}
@@ -876,19 +1101,19 @@ export default function AdminEventsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+              <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
                 <button
                   type="button"
                   disabled={addingSeats}
                   onClick={() => setSeatsTarget(null)}
-                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addingSeats}
-                  className="inline-flex items-center gap-2 rounded-lg gradient-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg gradient-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {addingSeats ? 'Adding...' : 'Confirm Seats'}
                 </button>
@@ -919,18 +1144,18 @@ export default function AdminEventsPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3">
+            <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleDeleteConfirm}
-                className="inline-flex items-center gap-2 rounded-lg border border-rose-600 bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-rose-700"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-rose-600 bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-rose-700"
               >
                 <Trash2 className="h-4 w-4" />
                 Confirm Delete
@@ -950,13 +1175,13 @@ export default function AdminEventsPage() {
       >
         {viewTarget && (
           <div className="space-y-5">
-            <div className="relative h-52 w-full overflow-hidden rounded-xl border border-slate-200">
+            <div className="relative h-44 sm:h-52 w-full overflow-hidden rounded-xl border border-slate-200">
               <img
                 src={viewTarget.image}
                 alt={viewTarget.name}
                 className="h-full w-full object-cover"
               />
-              <div className="absolute left-3 top-3 flex items-center gap-2">
+              <div className="absolute left-3 top-3 right-3 flex flex-wrap items-center gap-2">
                 <span
                   className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium backdrop-blur-md ${
                     CATEGORY_STYLES[viewTarget.category] || CATEGORY_STYLES.Other
@@ -976,44 +1201,44 @@ export default function AdminEventsPage() {
             </div>
 
             <div>
-              <h3 className="text-xl font-bold tracking-tight text-slate-900">
+              <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 break-words">
                 {viewTarget.name}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 break-words">
                 {viewTarget.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-4 text-sm sm:grid-cols-2">
-              <div className="flex items-center gap-2 text-slate-700">
-                <Calendar className="h-4 w-4 text-slate-400" />
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 sm:p-4 text-sm sm:grid-cols-2">
+              <div className="flex items-center gap-2 text-slate-700 min-w-0">
+                <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
                 <span>{viewTarget.date}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700">
-                <Clock className="h-4 w-4 text-slate-400" />
+              <div className="flex items-center gap-2 text-slate-700 min-w-0">
+                <Clock className="h-4 w-4 shrink-0 text-slate-400" />
                 <span>{viewTarget.time}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700 sm:col-span-2">
-                <MapPin className="h-4 w-4 text-slate-400" />
-                <span>{viewTarget.venue}</span>
+              <div className="flex items-start gap-2 text-slate-700 sm:col-span-2 min-w-0">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                <span className="min-w-0 break-words">{viewTarget.venue}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700">
-                <DollarSign className="h-4 w-4 text-slate-400" />
+              <div className="flex items-center gap-2 text-slate-700 min-w-0">
+                <DollarSign className="h-4 w-4 shrink-0 text-slate-400" />
                 <span>${viewTarget.price} per ticket</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700">
-                <Armchair className="h-4 w-4 text-slate-400" />
+              <div className="flex items-center gap-2 text-slate-700 min-w-0">
+                <Armchair className="h-4 w-4 shrink-0 text-slate-400" />
                 <span>
                   {viewTarget.availableSeats} / {viewTarget.totalSeats} seats available
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
               <button
                 type="button"
                 onClick={() => setViewTarget(null)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="w-full sm:w-auto rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
               >
                 Close
               </button>
@@ -1024,7 +1249,7 @@ export default function AdminEventsPage() {
                   setViewTarget(null);
                   openEditPage(target);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg gradient-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg gradient-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95"
               >
                 <Pencil className="h-4 w-4" />
                 Edit Event

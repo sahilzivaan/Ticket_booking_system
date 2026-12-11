@@ -204,18 +204,18 @@ export default function MyBookingsPage() {
     <div className="flex min-h-screen flex-col bg-luxury-canvas text-slate-900">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:py-10 sm:px-6 lg:px-8">
         {/* Page Header */}
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="mb-6 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/80 bg-teal-50/90 px-3 py-1 text-xs font-medium uppercase tracking-wider text-teal-700">
               <Ticket className="h-3.5 w-3.5 text-teal-600" />
               Ticket Wallet
             </span>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               My Bookings
             </h1>
-            <p className="mt-1.5 text-sm text-slate-600 sm:text-base">
+            <p className="mt-1.5 text-sm text-slate-600 sm:text-base break-words">
               {user
                 ? `Signed in as ${user.name} (${user.email}). Access your digital passes and reservation history.`
                 : 'Sign in to view your digital passes, manage upcoming reservations, and track booking history.'}
@@ -227,7 +227,7 @@ export default function MyBookingsPage() {
                 type="button"
                 onClick={() => fetchMyBookings()}
                 disabled={bookingsLoading}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200/90 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-stone-300 hover:bg-stone-50 active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-stone-200/90 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-stone-300 hover:bg-stone-50 active:scale-[0.98] disabled:opacity-60"
               >
                 <RefreshCw
                   className={`h-4 w-4 text-slate-500 ${
@@ -239,7 +239,7 @@ export default function MyBookingsPage() {
             )}
             <Link
               to="/events"
-              className="inline-flex items-center justify-center gap-2 rounded-lg gradient-primary px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg gradient-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
             >
               <Sparkles className="h-4 w-4" />
               Explore Events
@@ -278,8 +278,8 @@ export default function MyBookingsPage() {
         ) : (
           <>
             {/* 4 Booking Statistics Bento Cards */}
-            <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+            <section className="mb-6 sm:mb-8 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                     Total Bookings
@@ -296,7 +296,7 @@ export default function MyBookingsPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                     Confirmed
@@ -313,7 +313,7 @@ export default function MyBookingsPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                     Cancelled
@@ -330,7 +330,7 @@ export default function MyBookingsPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                     Total Spend
@@ -367,8 +367,8 @@ export default function MyBookingsPage() {
             )}
 
             {/* Filter Tabs & Search Bar */}
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200/80 bg-white/95 p-1.5 shadow-sm">
+            <div className="mb-6 flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-stone-200/80 bg-white/95 p-1.5 shadow-sm w-full sm:w-auto">
                 {FILTER_TABS.map((tab) => {
                   const isActive = activeFilter === tab;
                   return (
@@ -376,7 +376,7 @@ export default function MyBookingsPage() {
                       key={tab}
                       type="button"
                       onClick={() => setActiveFilter(tab)}
-                      className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-all ${
+                      className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition-all ${
                         isActive
                           ? 'border-teal-200/80 bg-teal-50 text-teal-700'
                           : 'border-transparent text-slate-600 hover:bg-stone-50 hover:text-slate-900'
@@ -481,11 +481,11 @@ export default function MyBookingsPage() {
                   return (
                     <article
                       key={booking.id}
-                      className="group overflow-hidden rounded-2xl border border-stone-200/80 bg-white/95 p-6 shadow-sm transition-all duration-200 hover:border-teal-300/80"
+                      className="group overflow-hidden rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-teal-300/80"
                     >
-                      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                      <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
                         {/* Left: Thumbnail + Event Info */}
-                        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                        <div className="flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-center min-w-0">
                           <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-slate-100 sm:h-28 sm:w-44">
                             {booking.image ? (
                               <img
@@ -537,22 +537,22 @@ export default function MyBookingsPage() {
                               </span>
                             </div>
 
-                            <h2 className="truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
+                            <h2 className="line-clamp-2 sm:truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
                               {booking.eventName}
                             </h2>
 
-                            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-600">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-600">
                               <span className="inline-flex items-center gap-1.5">
-                                <Calendar className="h-4 w-4 text-slate-400" />
+                                <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
                                 {booking.eventDate}
                               </span>
                               <span className="inline-flex items-center gap-1.5">
-                                <Clock className="h-4 w-4 text-slate-400" />
+                                <Clock className="h-4 w-4 text-slate-400 shrink-0" />
                                 {booking.eventTime}
                               </span>
-                              <span className="inline-flex items-center gap-1.5">
-                                <MapPin className="h-4 w-4 text-slate-400" />
-                                {booking.venue}
+                              <span className="inline-flex items-center gap-1.5 min-w-0">
+                                <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
+                                <span className="break-words min-w-0">{booking.venue}</span>
                               </span>
                             </div>
                           </div>
@@ -560,7 +560,7 @@ export default function MyBookingsPage() {
 
                         {/* Right: Metrics & Actions */}
                         <div className="flex flex-col gap-4 border-t border-stone-200/80 pt-4 sm:flex-row sm:items-center sm:justify-between lg:border-t-0 lg:pt-0">
-                          <div className="flex items-center gap-6">
+                          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                             <div>
                               <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
                                 Tickets
@@ -590,13 +590,13 @@ export default function MyBookingsPage() {
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                             <button
                               type="button"
                               onClick={() => setSelectedBooking(booking)}
-                              className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-stone-300 hover:bg-stone-50 active:scale-[0.98]"
+                              className="flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-stone-300 hover:bg-stone-50 active:scale-[0.98]"
                             >
-                              <Eye className="h-4 w-4 text-teal-600" />
+                              <Eye className="h-4 w-4 text-teal-600 shrink-0" />
                               View Pass
                             </button>
 
@@ -617,9 +617,9 @@ export default function MyBookingsPage() {
                                       cancelBooking(booking.id);
                                     }
                                   }}
-                                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 transition-all hover:bg-rose-100 active:scale-[0.98]"
+                                  className="flex-1 sm:flex-initial min-h-[42px] inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 transition-all hover:bg-rose-100 active:scale-[0.98]"
                                 >
-                                  <Ban className="h-4 w-4" />
+                                  <Ban className="h-4 w-4 shrink-0" />
                                   Cancel Booking
                                 </button>
                               )}
@@ -638,7 +638,7 @@ export default function MyBookingsPage() {
       {/* Ticket Pass / Booking Details Modal */}
       {selectedBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-900/45 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-900/45 p-3 sm:p-4 backdrop-blur-sm"
           onClick={() => setSelectedBooking(null)}
           role="dialog"
           aria-modal="true"
@@ -666,7 +666,7 @@ export default function MyBookingsPage() {
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="absolute bottom-4 left-6 right-6 flex items-end justify-between gap-3">
+              <div className="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 flex items-end justify-between gap-3">
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-slate-900/60 px-2.5 py-0.5 text-xs font-medium text-white">
                     <QrCode className="h-3 w-3 text-sky-300" />
@@ -692,62 +692,62 @@ export default function MyBookingsPage() {
             </div>
 
             {/* Pass Body */}
-            <div className="p-6">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="rounded-xl border border-stone-200/80 bg-stone-50/80 p-3.5">
+            <div className="p-4 sm:p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
+                <div className="rounded-xl border border-stone-200/80 bg-stone-50/80 p-3.5 min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
-                    <Hash className="h-3.5 w-3.5 text-slate-400" />
+                    <Hash className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                     Booking ID
                   </span>
-                  <p className="mt-1 font-mono font-semibold text-slate-900">
+                  <p className="mt-1 font-mono font-semibold text-slate-900 break-all">
                     {selectedBooking.id}
                   </p>
                 </div>
-                <div className="rounded-xl border border-stone-200/80 bg-stone-50/80 p-3.5">
+                <div className="rounded-xl border border-stone-200/80 bg-stone-50/80 p-3.5 min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
-                    <Ticket className="h-3.5 w-3.5 text-slate-400" />
+                    <Ticket className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                     Event Code
                   </span>
-                  <p className="mt-1 font-mono font-semibold text-slate-900">
+                  <p className="mt-1 font-mono font-semibold text-slate-900 break-all">
                     {selectedBooking.eventCode}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 space-y-2.5 rounded-xl border border-stone-200/80 bg-stone-50/80 p-4 text-sm">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-slate-500">
-                    <Calendar className="h-4 w-4 text-slate-400" />
+              <div className="mt-4 space-y-2.5 rounded-xl border border-stone-200/80 bg-stone-50/80 p-3.5 sm:p-4 text-xs sm:text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-slate-500 shrink-0">
+                    <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
                     Date &amp; Time
                   </span>
-                  <span className="font-medium text-slate-900">
+                  <span className="min-w-0 text-right font-medium text-slate-900 break-words">
                     {selectedBooking.eventDate} • {selectedBooking.eventTime}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-slate-500">
-                    <MapPin className="h-4 w-4 text-slate-400" />
+                <div className="flex items-start justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-slate-500 shrink-0">
+                    <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
                     Venue
                   </span>
-                  <span className="text-right font-medium text-slate-900">
+                  <span className="min-w-0 text-right font-medium text-slate-900 break-words">
                     {selectedBooking.venue}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-slate-500">
-                    <User className="h-4 w-4 text-slate-400" />
+                <div className="flex items-start justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-slate-500 shrink-0">
+                    <User className="h-4 w-4 text-slate-400 shrink-0" />
                     Attendee
                   </span>
-                  <span className="font-medium text-slate-900">
+                  <span className="min-w-0 text-right font-medium text-slate-900 break-words">
                     {selectedBooking.customerName}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-slate-500">
-                    <Mail className="h-4 w-4 text-slate-400" />
+                <div className="flex items-start justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-slate-500 shrink-0">
+                    <Mail className="h-4 w-4 text-slate-400 shrink-0" />
                     Email
                   </span>
-                  <span className="font-medium text-slate-700">
+                  <span className="min-w-0 text-right font-medium text-slate-700 break-all">
                     {selectedBooking.customerEmail}
                   </span>
                 </div>
@@ -755,9 +755,9 @@ export default function MyBookingsPage() {
 
               {/* Perforated Divider */}
               <div className="relative my-5 flex items-center">
-                <div className="-ml-9 h-6 w-6 rounded-full border border-stone-200 bg-stone-100" />
+                <div className="-ml-7 sm:-ml-9 h-6 w-6 rounded-full border border-stone-200 bg-stone-100" />
                 <div className="flex-1 border-t border-dashed border-stone-200" />
-                <div className="-mr-9 h-6 w-6 rounded-full border border-stone-200 bg-stone-100" />
+                <div className="-mr-7 sm:-mr-9 h-6 w-6 rounded-full border border-stone-200 bg-stone-100" />
               </div>
 
               {/* QR & Payment Summary */}

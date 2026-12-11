@@ -77,7 +77,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-luxury-canvas px-4 py-12 text-slate-900">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-luxury-canvas px-4 py-8 sm:py-12 text-slate-900">
       {/* Subtle decorative ambient orbs */}
       <div className="pointer-events-none fixed -top-24 -right-24 h-80 w-80 rounded-full bg-teal-400/10 blur-3xl" />
       <div className="pointer-events-none fixed -bottom-24 -left-24 h-80 w-80 rounded-full bg-amber-400/10 blur-3xl" />
@@ -101,9 +101,9 @@ export default function RegisterPage() {
         </div>
 
         {/* Centered Register Card */}
-        <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-7 shadow-sm backdrop-blur-md sm:p-8">
+        <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-5 shadow-sm backdrop-blur-md sm:p-8">
           <div className="mb-6">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
               Create your account
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -290,7 +290,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 gradient-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 gradient-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
               <span>{isSubmitting ? 'Creating Account...' : 'Create Account'}</span>
               <ArrowRight className="h-4 w-4" />

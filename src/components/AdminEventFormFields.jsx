@@ -41,7 +41,7 @@ export const EMPTY_EVENT_FORM = {
 };
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors';
+  'w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors';
 
 /**
  * Validates admin event form data and returns a field-keyed errors object.
@@ -97,7 +97,7 @@ export default function AdminEventFormFields({
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Event Name
           </label>
@@ -109,11 +109,11 @@ export default function AdminEventFormFields({
             className={INPUT_CLASS}
           />
           {formErrors.name && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.name}</p>
+            <p className="mt-1 break-words text-xs text-rose-600">{formErrors.name}</p>
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Event Code
           </label>
@@ -125,13 +125,13 @@ export default function AdminEventFormFields({
             className={INPUT_CLASS}
           />
           {formErrors.code && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.code}</p>
+            <p className="mt-1 break-words text-xs text-rose-600">{formErrors.code}</p>
           )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Category
           </label>
@@ -144,7 +144,7 @@ export default function AdminEventFormFields({
         </div>
 
         {isEdit ? (
-          <div>
+          <div className="min-w-0">
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
               Status
             </label>
@@ -156,7 +156,7 @@ export default function AdminEventFormFields({
             />
           </div>
         ) : (
-          <div>
+          <div className="min-w-0">
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
               Venue
             </label>
@@ -168,14 +168,14 @@ export default function AdminEventFormFields({
               className={INPUT_CLASS}
             />
             {formErrors.venue && (
-              <p className="mt-1 text-xs text-rose-600">{formErrors.venue}</p>
+              <p className="mt-1 break-words text-xs text-rose-600">{formErrors.venue}</p>
             )}
           </div>
         )}
       </div>
 
       {isEdit && (
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Venue
           </label>
@@ -187,13 +187,13 @@ export default function AdminEventFormFields({
             className={INPUT_CLASS}
           />
           {formErrors.venue && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.venue}</p>
+            <p className="mt-1 break-words text-xs text-rose-600">{formErrors.venue}</p>
           )}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Date
           </label>
@@ -204,11 +204,11 @@ export default function AdminEventFormFields({
             className={INPUT_CLASS}
           />
           {formErrors.date && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.date}</p>
+            <p className="mt-1 break-words text-xs text-rose-600">{formErrors.date}</p>
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Time
           </label>
@@ -220,11 +220,11 @@ export default function AdminEventFormFields({
             className={INPUT_CLASS}
           />
           {formErrors.time && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.time}</p>
+            <p className="mt-1 break-words text-xs text-rose-600">{formErrors.time}</p>
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Ticket Price ($)
           </label>
@@ -238,11 +238,11 @@ export default function AdminEventFormFields({
             className={INPUT_CLASS}
           />
           {formErrors.price && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.price}</p>
+            <p className="mt-1 break-words text-xs text-rose-600">{formErrors.price}</p>
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
             Total Seats
           </label>
@@ -258,12 +258,12 @@ export default function AdminEventFormFields({
             className={INPUT_CLASS}
           />
           {formErrors.totalSeats && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.totalSeats}</p>
+            <p className="mt-1 break-words text-xs text-rose-600">{formErrors.totalSeats}</p>
           )}
         </div>
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
           Event Image URL
         </label>
@@ -275,11 +275,11 @@ export default function AdminEventFormFields({
           className={INPUT_CLASS}
         />
         {formErrors.image && (
-          <p className="mt-1 text-xs text-rose-600">{formErrors.image}</p>
+          <p className="mt-1 break-words text-xs text-rose-600">{formErrors.image}</p>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-            <ImageIcon className="h-3.5 w-3.5" />
+            <ImageIcon className="h-3.5 w-3.5 shrink-0" />
             Presets:
           </span>
           {PRESET_COVERS.map((preset) => (
@@ -287,7 +287,7 @@ export default function AdminEventFormFields({
               key={preset.label}
               type="button"
               onClick={() => setFormData({ ...formData, image: preset.url })}
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                 formData.image === preset.url
                   ? 'border-teal-200 bg-teal-50 text-teal-700'
                   : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
@@ -299,7 +299,7 @@ export default function AdminEventFormFields({
         </div>
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
           Event Description
         </label>
@@ -313,7 +313,7 @@ export default function AdminEventFormFields({
           className={INPUT_CLASS}
         />
         {formErrors.description && (
-          <p className="mt-1 text-xs text-rose-600">{formErrors.description}</p>
+          <p className="mt-1 break-words text-xs text-rose-600">{formErrors.description}</p>
         )}
       </div>
     </div>

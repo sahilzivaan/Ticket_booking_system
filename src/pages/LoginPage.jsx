@@ -83,7 +83,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-luxury-canvas px-4 py-12 text-slate-900">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-luxury-canvas px-4 py-8 sm:py-12 text-slate-900">
       {/* Subtle decorative ambient orbs */}
       <div className="pointer-events-none fixed -top-24 -left-24 h-80 w-80 rounded-full bg-teal-400/10 blur-3xl" />
       <div className="pointer-events-none fixed -bottom-24 -right-24 h-80 w-80 rounded-full bg-rose-400/10 blur-3xl" />
@@ -107,7 +107,7 @@ export default function LoginPage() {
         </div>
 
         {/* Centered Auth Card */}
-        <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-7 shadow-sm backdrop-blur-md sm:p-8">
+        <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-5 shadow-sm backdrop-blur-md sm:p-8">
           {/* Login Mode Tabs: Normal User vs Admin */}
           <div
             role="tablist"
@@ -122,7 +122,7 @@ export default function LoginPage() {
                 setLoginMode('user');
                 setErrors({});
               }}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-2.5 sm:px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 !isAdmin
                   ? 'bg-white text-teal-700 shadow-sm border border-stone-200/80'
                   : 'text-slate-600 hover:text-slate-900'
@@ -139,7 +139,7 @@ export default function LoginPage() {
                 setLoginMode('admin');
                 setErrors({});
               }}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-2.5 sm:px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 isAdmin
                   ? 'bg-white text-indigo-700 shadow-sm border border-stone-200/80'
                   : 'text-slate-600 hover:text-slate-900'
@@ -151,7 +151,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mb-6">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
               {isAdmin ? 'Admin Console Sign In' : 'Sign in to your account'}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -195,7 +195,7 @@ export default function LoginPage() {
 
             {/* Password */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor="login-password"
                   className="block text-xs font-medium text-slate-700"
@@ -260,7 +260,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`w-full inline-flex items-center justify-center gap-2 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
+              className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
                 isAdmin ? 'gradient-vibrant' : 'gradient-primary'
               }`}
             >
@@ -278,9 +278,9 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={handleDemoLogin}
-              className="w-full inline-flex items-center justify-center gap-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 text-slate-700 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all active:scale-[0.98] cursor-pointer text-center"
             >
-              <Sparkles className="h-4 w-4 text-teal-600" />
+              <Sparkles className="h-4 w-4 text-teal-600 shrink-0" />
               <span>
                 {isAdmin
                   ? 'Demo Quick Login (Admin Console)'

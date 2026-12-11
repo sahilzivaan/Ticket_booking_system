@@ -5,10 +5,12 @@
     --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
   }
 
+  html,
   body {
     font-family: var(--font-sans);
     background-color: #faf9f6; /* Warm ivory pearl */
     color: #0f172a;
+    max-width: 100%;
     overflow-x: hidden;
   }
 }
@@ -87,6 +89,12 @@
   color: #0f172a !important;
   padding: 1.75rem !important;
   box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.08) !important;
+}
+
+@media (max-width: 480px) {
+  .swal-luxury-popup {
+    padding: 1.25rem !important;
+  }
 }
 
 .swal-luxury-toast {

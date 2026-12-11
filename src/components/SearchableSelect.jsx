@@ -178,7 +178,7 @@ export default function SearchableSelect({
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1.5 w-full rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm overflow-hidden">
+        <div className="absolute left-0 z-50 mt-1.5 w-full max-w-[calc(100vw-2rem)] rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-2 border-b border-slate-200/80 bg-slate-50">
             <div className="relative flex items-center">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
@@ -192,7 +192,7 @@ export default function SearchableSelect({
                 }}
                 placeholder="Search options..."
                 aria-label="Filter options"
-                className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition-colors"
+                className="w-full pl-8 pr-8 py-2 text-sm sm:text-xs rounded-lg bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition-colors"
               />
               {query && (
                 <button
@@ -203,7 +203,7 @@ export default function SearchableSelect({
                     searchInputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className="absolute right-2 text-slate-400 hover:text-slate-600 transition-colors"
+                  className="absolute right-1.5 p-1 text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -238,7 +238,7 @@ export default function SearchableSelect({
                       e.preventDefault();
                       handleSelect(opt);
                     }}
-                    className={`flex items-center justify-between gap-2 px-3.5 py-2 text-sm cursor-pointer transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 sm:py-2 text-sm cursor-pointer transition-colors ${
                       isHighlighted
                         ? 'bg-teal-50 text-teal-900'
                         : isSelected
@@ -246,7 +246,7 @@ export default function SearchableSelect({
                         : 'text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <span className="truncate">{opt.label}</span>
+                    <span className="truncate min-w-0">{opt.label}</span>
                     {isSelected && (
                       <Check className="w-4 h-4 text-teal-600 shrink-0" />
                     )}

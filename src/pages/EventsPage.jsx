@@ -260,9 +260,9 @@ export default function EventsPage() {
     <div className="min-h-screen bg-luxury-canvas text-slate-900">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* 1. Luxury Split-Hero Banner */}
-        <section className="relative overflow-hidden rounded-3xl gradient-luxury-hero border border-white/20 shadow-sm p-6 sm:p-8 lg:p-10 text-white">
+        <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl gradient-luxury-hero border border-white/20 shadow-sm p-5 sm:p-8 lg:p-10 text-white">
           {/* Subtle Ambient Light Orbs */}
           <div className="pointer-events-none absolute -top-28 -right-20 h-80 w-80 rounded-full bg-rose-400/25 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-teal-300/25 blur-3xl" />
@@ -271,19 +271,19 @@ export default function EventsPage() {
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left Column: Editorial Headline & Frosted Search */}
             <div className={`${spotlightEvent ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-5`}>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25 backdrop-blur-md">
-                  <Crown className="h-3.5 w-3.5 text-amber-200" />
-                  Welcome back, {user?.name || 'Explorer'}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25 backdrop-blur-md max-w-full">
+                  <Crown className="h-3.5 w-3.5 text-amber-200 shrink-0" />
+                  <span className="truncate">Welcome back, {user?.name || 'Explorer'}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25 backdrop-blur-md">
-                  <Sparkles className="h-3.5 w-3.5 text-teal-200" />
+                  <Sparkles className="h-3.5 w-3.5 text-teal-200 shrink-0" />
                   {events.length} Curated Live Experiences
                 </span>
               </div>
 
               <div className="space-y-2.5">
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15] sm:leading-[1.12]">
                   Discover <span className="text-amber-200">Extraordinary</span> Live Moments
                 </h1>
                 <p className="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
@@ -294,9 +294,9 @@ export default function EventsPage() {
               {/* Sleek Frosted-White Search Bar */}
               <form
                 onSubmit={handleHeroSearch}
-                className="w-full max-w-2xl bg-white/95 rounded-2xl p-2 shadow-sm border border-white/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                className="w-full max-w-2xl bg-white/95 rounded-2xl p-1.5 sm:p-2 shadow-sm border border-white/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
               >
-                <div className="relative flex-1">
+                <div className="relative flex-1 min-w-0">
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <input
                     type="text"
@@ -308,7 +308,7 @@ export default function EventsPage() {
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 gradient-coral text-white hover:opacity-95 px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] gradient-coral text-white hover:opacity-95 px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
                 >
                   <Search className="h-4 w-4" />
                   Search
@@ -382,7 +382,7 @@ export default function EventsPage() {
         </section>
 
         {/* 2. Luxury Trust & Perks Strip */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
           {LUXURY_PERKS.map((perk) => {
             const Icon = perk.icon;
             return (
@@ -436,7 +436,7 @@ export default function EventsPage() {
                       secondaryFeatured.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'
                     } group relative overflow-hidden rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 grid grid-cols-1 md:grid-cols-12`}
                   >
-                    <div className="relative md:col-span-6 h-56 md:h-auto min-h-[240px] overflow-hidden">
+                    <div className="relative md:col-span-6 h-48 sm:h-56 md:h-auto md:min-h-[240px] overflow-hidden">
                       <img
                         src={leadFeatured.image}
                         alt={leadFeatured.name}
@@ -458,7 +458,7 @@ export default function EventsPage() {
                       </div>
                     </div>
 
-                    <div className="md:col-span-6 p-6 flex flex-col justify-between gap-5">
+                    <div className="md:col-span-6 p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
                       <div className="space-y-3">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
                           Editor&apos;s Premiere Pick
@@ -485,7 +485,7 @@ export default function EventsPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-4 border-t border-stone-100">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-100">
                         <div>
                           <span className="text-2xl font-bold tracking-tight text-slate-900">
                             ${leadFeatured.price}
@@ -515,9 +515,9 @@ export default function EventsPage() {
                     return (
                       <div
                         key={ev.id}
-                        className="group flex-1 rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 p-4 flex gap-3.5 items-center"
+                        className="group flex-1 rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 p-3.5 sm:p-4 flex gap-3 sm:gap-3.5 items-center"
                       >
-                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
+                        <div className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-xl">
                           <img
                             src={ev.image}
                             alt={ev.name}
@@ -545,7 +545,7 @@ export default function EventsPage() {
                             </p>
                           </div>
 
-                          <div className="flex items-center justify-between pt-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <span className="text-sm font-bold tracking-tight text-slate-900">
                               ${ev.price}
                             </span>
@@ -571,7 +571,7 @@ export default function EventsPage() {
 
         {/* 4. Refined Category Pills & Filter Dock */}
         <section ref={resultsRef} className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -579,7 +579,7 @@ export default function EventsPage() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
                     active
                       ? 'gradient-primary text-white border-transparent shadow-sm'
                       : 'bg-white/90 border-stone-200/80 text-slate-600 hover:bg-white hover:border-stone-300 hover:text-slate-900'
@@ -592,16 +592,16 @@ export default function EventsPage() {
           </div>
 
           {/* Search & Filters Dock */}
-          <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-teal-600" />
+                <SlidersHorizontal className="h-4 w-4 text-teal-600 shrink-0" />
                 <h2 className="text-sm font-semibold tracking-tight text-slate-900">
                   Filter &amp; Refine Events
                 </h2>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <span className="text-xs text-slate-500">
                   Showing <strong className="text-slate-900">{displayedEvents.length}</strong> of{' '}
                   {upcomingEvents.length} upcoming events
@@ -619,9 +619,9 @@ export default function EventsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4">
               {/* Event Name Search */}
-              <div className="lg:col-span-2 space-y-1.5">
+              <div className="sm:col-span-2 lg:col-span-2 space-y-1.5 min-w-0">
                 <label className="block text-xs font-medium text-slate-700">
                   Search Event Name
                 </label>
@@ -660,30 +660,30 @@ export default function EventsPage() {
               </div>
 
               {/* Date Range: From & To */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label className="block text-xs font-medium text-slate-700">From Date</label>
                 <input
                   type="date"
                   value={fromDate}
                   onChange={(e) => setFromDate(e.target.value)}
-                  className="w-full bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
+                  className="w-full min-w-0 bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <label className="block text-xs font-medium text-slate-700">To Date</label>
                 <input
                   type="date"
                   value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
-                  className="w-full bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
+                  className="w-full min-w-0 bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
                 />
               </div>
             </div>
 
             {/* Price Range Slider */}
             <div className="pt-2 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3 flex-1 max-w-md">
+              <div className="flex items-center gap-3 w-full sm:flex-1 sm:max-w-md">
                 <Ticket className="h-4 w-4 text-teal-600 shrink-0" />
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between text-xs">
@@ -722,7 +722,7 @@ export default function EventsPage() {
           {eventsLoading ? (
             <LoadingSkeleton count={6} />
           ) : eventsError ? (
-            <div className="rounded-2xl bg-white/95 border border-rose-200/80 shadow-sm p-12 text-center flex flex-col items-center justify-center space-y-4">
+            <div className="rounded-2xl bg-white/95 border border-rose-200/80 shadow-sm p-6 sm:p-12 text-center flex flex-col items-center justify-center space-y-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 border border-rose-200">
                 <AlertCircle className="h-6 w-6 text-rose-500" />
               </div>
@@ -742,7 +742,7 @@ export default function EventsPage() {
               </button>
             </div>
           ) : displayedEvents.length === 0 ? (
-            <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-12 text-center flex flex-col items-center justify-center space-y-4">
+            <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-6 sm:p-12 text-center flex flex-col items-center justify-center space-y-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 border border-stone-200">
                 <SearchX className="h-6 w-6 text-slate-400" />
               </div>

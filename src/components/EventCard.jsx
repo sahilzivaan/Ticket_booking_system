@@ -53,7 +53,7 @@ export default function EventCard({ event, onBook }) {
   return (
     <article className="group flex flex-col rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:border-teal-300/80 hover:-translate-y-1 transition-all duration-300 overflow-hidden">
       {/* Cover Image */}
-      <div className="relative h-52 w-full overflow-hidden bg-stone-100">
+      <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-stone-100">
         {event.image ? (
           <img
             src={event.image}
@@ -70,7 +70,7 @@ export default function EventCard({ event, onBook }) {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent" />
 
         {/* Top Badges */}
-        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+        <div className="absolute top-3 left-3 right-3 sm:top-3.5 sm:left-3.5 sm:right-3.5 flex items-center justify-between gap-2">
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${statusConfig.className}`}
           >
@@ -97,7 +97,7 @@ export default function EventCard({ event, onBook }) {
       </div>
 
       {/* Card Body */}
-      <div className="flex flex-col flex-1 p-6 space-y-4">
+      <div className="flex flex-col flex-1 p-4 sm:p-6 space-y-3.5 sm:space-y-4">
         <div className="space-y-2.5">
           {/* Category Pill + Organizer Micro-tag */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -107,7 +107,7 @@ export default function EventCard({ event, onBook }) {
               {event.category}
             </span>
             {event.organizer && (
-              <span className="text-[11px] font-medium text-amber-700 bg-amber-50/80 border border-amber-200/70 px-2 py-0.5 rounded-full truncate max-w-[160px]">
+              <span className="text-[11px] font-medium text-amber-700 bg-amber-50/80 border border-amber-200/70 px-2 py-0.5 rounded-full truncate max-w-[140px] sm:max-w-[160px]">
                 {event.organizer}
               </span>
             )}
@@ -132,11 +132,11 @@ export default function EventCard({ event, onBook }) {
                 {event.time}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 font-medium text-slate-600">
+            <div className="flex items-center gap-1.5 font-medium text-slate-600 min-w-0">
               <span className="w-5 h-5 rounded-md bg-rose-50 border border-rose-200/70 flex items-center justify-center shrink-0">
                 <MapPin className="w-3 h-3 text-rose-500" />
               </span>
-              <span className="truncate">{event.venue}</span>
+              <span className="truncate min-w-0">{event.venue}</span>
             </div>
           </div>
         </div>
@@ -174,8 +174,8 @@ export default function EventCard({ event, onBook }) {
         </div>
 
         {/* Footer Action */}
-        <div className="mt-auto pt-4 border-t border-stone-200/80 flex items-center justify-between gap-3">
-          <div>
+        <div className="mt-auto pt-4 border-t border-stone-200/80 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+          <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
               Starting From
             </p>
@@ -188,7 +188,7 @@ export default function EventCard({ event, onBook }) {
             type="button"
             disabled={isBookDisabled}
             onClick={() => onBook?.(event)}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+            className={`inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl text-sm font-semibold shrink-0 transition-all duration-200 ${
               isBookDisabled
                 ? 'bg-stone-100 text-slate-400 border border-stone-200 cursor-not-allowed'
                 : 'gradient-primary text-white border border-transparent hover:opacity-95 active:scale-[0.98] shadow-sm cursor-pointer'
