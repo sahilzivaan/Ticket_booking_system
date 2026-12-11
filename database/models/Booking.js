@@ -59,6 +59,10 @@ const bookingSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: 'Ticket count must be a whole number of at least 1.',
+      },
     },
     pricePerTicket: {
       type: Number,
@@ -74,6 +78,10 @@ const bookingSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+    },
+    bookedAt: {
+      type: Date,
+      default: Date.now,
     },
     status: {
       type: String,

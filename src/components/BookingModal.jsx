@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { showSuccessAlert } from '../utils/swal';
+import { isEventPast } from '../utils/bookingRules';
 
 export default function BookingModal({ event, isOpen, onClose }) {
   const { bookEvent } = useApp();
@@ -38,6 +39,8 @@ export default function BookingModal({ event, isOpen, onClose }) {
 
   const maxSeats = Math.max(0, Number(event.availableSeats) || 0);
   const isSoldOut = maxSeats === 0;
+  const isPastEvent = isEventPast(event);
+  const isBookingDisabled = isSoldOut || isPastEvent;
   const totalAmount = (Number(event.price) || 0) * ticketCount;
 
   const handleDecrement = () => {
@@ -56,7 +59,8 @@ export default function BookingModal({ event, isOpen, onClose }) {
       .replace(/"/g, '&quot;');
 
   const handleConfirm = () => {
-    if (isSoldOut) return;
+    if (isBookingDisabled) return;
+    if (!Number.isInteger(ticketCount) || ticketCount < 1 || ticketCount > maxSeats) return;
     const success = bookEvent(event.id, ticketCount);
     if (success) {
       onClose?.();
@@ -164,7 +168,7 @@ export default function BookingModal({ event, isOpen, onClose }) {
               <button
                 type="button"
                 onClick={handleDecrement}
-                disabled={isSoldOut || ticketCount <= 1}
+                disabled={isBookingDisabled || ticketCount <= 1}
                 aria-label="Decrease ticket quantity"
                 className="w-9 h-9 rounded-lg flex items-center justify-center bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
@@ -178,7 +182,7 @@ export default function BookingModal({ event, isOpen, onClose }) {
               <button
                 type="button"
                 onClick={handleIncrement}
-                disabled={isSoldOut || ticketCount >= maxSeats}
+                disabled={isBookingDisabled || ticketCount >= maxSeats}
                 aria-label="Increase ticket quantity"
                 className="w-9 h-9 rounded-lg flex items-center justify-center bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
@@ -214,12 +218,12 @@ export default function BookingModal({ event, isOpen, onClose }) {
 
             <button
               type="button"
-              disabled={isSoldOut}
+              disabled={isBookingDisabled}
               onClick={handleConfirm}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white gradient-primary border border-transparent hover:opacity-95 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
             >
               <Ticket className="w-4 h-4" />
-              {isSoldOut ? 'Sold Out' : 'Confirm Booking'}
+              {isPastEvent ? 'Event Passed' : isSoldOut ? 'Sold Out' : 'Confirm Booking'}
             </button>
           </div>
         </div>

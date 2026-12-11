@@ -9,6 +9,7 @@ import {
   Ban,
 } from 'lucide-react';
 import { CATEGORY_STYLES } from '../data/mockData';
+import { isEventPast } from '../utils/bookingRules';
 
 const STATUS_BADGES = {
   Trending: {
@@ -32,6 +33,8 @@ export default function EventCard({ event, onBook }) {
   if (!event) return null;
 
   const isSoldOut = event.availableSeats === 0;
+  const isPastEvent = isEventPast(event);
+  const isBookDisabled = isSoldOut || isPastEvent;
   const effectiveStatus = isSoldOut ? 'Sold Out' : event.status || 'Upcoming';
   const statusConfig = STATUS_BADGES[effectiveStatus] || STATUS_BADGES.Upcoming;
   const StatusIcon = statusConfig.icon;
@@ -183,16 +186,16 @@ export default function EventCard({ event, onBook }) {
 
           <button
             type="button"
-            disabled={isSoldOut}
+            disabled={isBookDisabled}
             onClick={() => onBook?.(event)}
             className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-              isSoldOut
+              isBookDisabled
                 ? 'bg-stone-100 text-slate-400 border border-stone-200 cursor-not-allowed'
                 : 'gradient-primary text-white border border-transparent hover:opacity-95 active:scale-[0.98] shadow-sm cursor-pointer'
             }`}
           >
             <Ticket className="w-4 h-4" />
-            {isSoldOut ? 'Sold Out' : 'Book Now'}
+            {isPastEvent ? 'Event Passed' : isSoldOut ? 'Sold Out' : 'Book Now'}
           </button>
         </div>
       </div>

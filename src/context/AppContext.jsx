@@ -1,10 +1,17 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { INITIAL_EVENTS, INITIAL_BOOKINGS } from '../data/mockData';
 import { showSwalToast } from '../utils/swal';
+import {
+  normalizeEventCode,
+  isEventPast,
+  isBookingOwner,
+  formatBookingTimestamp,
+} from '../utils/bookingRules';
 
 const AppContext = createContext(null);
 
 const DEFAULT_USER = {
+  id: 'usr-alex',
   name: 'Alex Rivera',
   email: 'alex@pulsestage.io',
   role: 'Event Explorer & Admin',
@@ -38,6 +45,7 @@ export function AppProvider({ children }) {
         .slice(0, 2)
         .toUpperCase();
       setUser({
+        id: `usr-${email.trim().toLowerCase()}`,
         name: displayName || 'Alex Rivera',
         email,
         role: 'Event Explorer & Admin',
@@ -88,14 +96,40 @@ export function AppProvider({ children }) {
 
   const bookEvent = useCallback(
     (eventId, ticketCount) => {
-      const target = events.find((e) => e.id === eventId);
-      if (!target) return false;
-      if (ticketCount <= 0 || ticketCount > target.availableSeats) {
-        showToast('Not enough seats available for this booking.', 'error');
+      if (!user) {
+        showToast('Please sign in to book tickets.', 'error');
         return false;
       }
 
-      const newRemaining = target.availableSeats - ticketCount;
+      const target = events.find((e) => e.id === eventId);
+      if (!target) {
+        showToast('Event not found.', 'error');
+        return false;
+      }
+
+      if (isEventPast(target)) {
+        showToast('This event has already passed and cannot be booked.', 'error');
+        return false;
+      }
+
+      const parsedTickets = Number(ticketCount);
+      if (!Number.isInteger(parsedTickets) || parsedTickets < 1) {
+        showToast('Number of tickets must be a whole number of at least 1.', 'error');
+        return false;
+      }
+
+      if (parsedTickets > target.availableSeats) {
+        showToast(
+          target.availableSeats === 0
+            ? 'This event is sold out.'
+            : `Only ${target.availableSeats} seat(s) available for this booking.`,
+          'error'
+        );
+        return false;
+      }
+
+      const now = new Date();
+      const newRemaining = target.availableSeats - parsedTickets;
       setEvents((prev) =>
         prev.map((ev) =>
           ev.id === eventId
@@ -110,6 +144,7 @@ export function AppProvider({ children }) {
 
       const newBooking = {
         id: `BK-${Math.floor(10000 + Math.random() * 90000)}`,
+        userId: user.id || user._id || `usr-${String(user.email || '').toLowerCase()}`,
         eventId: target.id,
         eventName: target.name,
         eventCode: target.code,
@@ -118,18 +153,19 @@ export function AppProvider({ children }) {
         eventTime: target.time,
         venue: target.venue,
         image: target.image,
-        tickets: ticketCount,
+        tickets: parsedTickets,
         pricePerTicket: target.price,
-        totalAmount: target.price * ticketCount,
-        bookingDate: new Date().toISOString().split('T')[0],
+        totalAmount: Number((target.price * parsedTickets).toFixed(2)),
+        bookingDate: formatBookingTimestamp(now),
+        bookedAt: now.toISOString(),
         status: 'Confirmed',
-        customerName: user?.name || 'Guest User',
-        customerEmail: user?.email || 'guest@pulsestage.io',
+        customerName: user.name,
+        customerEmail: user.email,
       };
 
       setBookings((prev) => [newBooking, ...prev]);
       showToast(
-        `Booked ${ticketCount} ticket${ticketCount > 1 ? 's' : ''} for ${target.name}!`,
+        `Booked ${parsedTickets} ticket${parsedTickets > 1 ? 's' : ''} for ${target.name}!`,
         'success'
       );
       return true;
@@ -139,8 +175,32 @@ export function AppProvider({ children }) {
 
   const cancelBooking = useCallback(
     (bookingId) => {
+      if (!user) {
+        showToast('Please sign in to cancel a booking.', 'error');
+        return false;
+      }
+
       const booking = bookings.find((b) => b.id === bookingId);
-      if (!booking || booking.status === 'Cancelled') return;
+      if (!booking) {
+        showToast('Booking not found.', 'error');
+        return false;
+      }
+
+      if (booking.status === 'Cancelled') {
+        showToast('This booking has already been cancelled.', 'error');
+        return false;
+      }
+
+      if (!isBookingOwner(booking, user)) {
+        showToast('Only the user who made this booking can cancel it.', 'error');
+        return false;
+      }
+
+      const linkedEvent = events.find((ev) => ev.id === booking.eventId);
+      if (isEventPast(linkedEvent || booking)) {
+        showToast('Bookings can only be cancelled before the event starts.', 'error');
+        return false;
+      }
 
       setBookings((prev) =>
         prev.map((b) => (b.id === bookingId ? { ...b, status: 'Cancelled' } : b))
@@ -159,15 +219,34 @@ export function AppProvider({ children }) {
       );
 
       showToast(`Booking ${bookingId} has been cancelled.`, 'info');
+      return true;
     },
-    [bookings, showToast]
+    [bookings, events, user, showToast]
   );
 
   const addEvent = useCallback(
     (eventData) => {
+      const normalizedCode = normalizeEventCode(eventData.code);
+      if (!normalizedCode) {
+        showToast('Event code is required.', 'error');
+        return null;
+      }
+
+      const codeExists = events.some(
+        (ev) => normalizeEventCode(ev.code) === normalizedCode
+      );
+      if (codeExists) {
+        showToast(
+          `Event code "${normalizedCode}" already exists. Please use a unique code.`,
+          'error'
+        );
+        return null;
+      }
+
       const seats = Number(eventData.totalSeats) || 100;
       const newEvent = {
         ...eventData,
+        code: normalizedCode,
         id: `evt-${Date.now()}`,
         price: Number(eventData.price) || 0,
         totalSeats: seats,
@@ -180,11 +259,34 @@ export function AppProvider({ children }) {
       showToast(`Event "${newEvent.name}" created successfully!`, 'success');
       return newEvent;
     },
-    [user, showToast]
+    [events, user, showToast]
   );
 
   const updateEvent = useCallback(
     (eventId, updatedData) => {
+      const hasCodeUpdate = updatedData.code !== undefined;
+      const normalizedCode = hasCodeUpdate
+        ? normalizeEventCode(updatedData.code)
+        : undefined;
+
+      if (hasCodeUpdate && !normalizedCode) {
+        showToast('Event code is required.', 'error');
+        return false;
+      }
+
+      if (hasCodeUpdate) {
+        const duplicate = events.some(
+          (ev) => ev.id !== eventId && normalizeEventCode(ev.code) === normalizedCode
+        );
+        if (duplicate) {
+          showToast(
+            `Event code "${normalizedCode}" already exists. Please use a unique code.`,
+            'error'
+          );
+          return false;
+        }
+      }
+
       setEvents((prev) =>
         prev.map((ev) => {
           if (ev.id !== eventId) return ev;
@@ -196,6 +298,7 @@ export function AppProvider({ children }) {
           return {
             ...ev,
             ...updatedData,
+            code: normalizedCode ?? ev.code,
             price: Number(updatedData.price ?? ev.price),
             totalSeats,
             availableSeats,
@@ -209,8 +312,9 @@ export function AppProvider({ children }) {
         })
       );
       showToast('Event updated successfully!', 'success');
+      return true;
     },
-    [showToast]
+    [events, showToast]
   );
 
   const deleteEvent = useCallback(

@@ -23,6 +23,7 @@ import Footer from '../components/Footer';
 import { useApp } from '../context/AppContext';
 import { CATEGORY_STYLES } from '../data/mockData';
 import { showConfirmDialog } from '../utils/swal';
+import { isBookingOwner, isEventPast } from '../utils/bookingRules';
 
 const FILTER_TABS = ['All', 'Confirmed', 'Cancelled'];
 
@@ -86,9 +87,14 @@ function DeterministicQR({ seed }) {
 }
 
 export default function MyBookingsPage() {
-  const { bookings, cancelBooking } = useApp();
+  const { user, bookings, cancelBooking } = useApp();
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedBooking, setSelectedBooking] = useState(null);
+
+  const userBookings = useMemo(() => {
+    if (!user) return [];
+    return bookings.filter((b) => isBookingOwner(b, user));
+  }, [bookings, user]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -103,16 +109,16 @@ export default function MyBookingsPage() {
   }, [selectedBooking]);
 
   const stats = useMemo(() => {
-    const total = bookings.length;
-    const confirmed = bookings.filter((b) => b.status === 'Confirmed').length;
-    const cancelled = bookings.filter((b) => b.status === 'Cancelled').length;
+    const total = userBookings.length;
+    const confirmed = userBookings.filter((b) => b.status === 'Confirmed').length;
+    const cancelled = userBookings.filter((b) => b.status === 'Cancelled').length;
     return { total, confirmed, cancelled };
-  }, [bookings]);
+  }, [userBookings]);
 
   const filteredBookings = useMemo(() => {
-    if (activeFilter === 'All') return bookings;
-    return bookings.filter((b) => b.status === activeFilter);
-  }, [bookings, activeFilter]);
+    if (activeFilter === 'All') return userBookings;
+    return userBookings.filter((b) => b.status === activeFilter);
+  }, [userBookings, activeFilter]);
 
   const tabCounts = {
     All: stats.total,
@@ -381,7 +387,9 @@ export default function MyBookingsPage() {
                           View Details
                         </button>
 
-                        {isConfirmed && (
+                        {isConfirmed &&
+                          isBookingOwner(booking, user) &&
+                          !isEventPast(booking) && (
                           <button
                             type="button"
                             onClick={async () => {

@@ -52,11 +52,27 @@ const eventSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: 'Total seats must be a whole number.',
+      },
     },
     availableSeats: {
       type: Number,
       required: true,
       min: 0,
+      validate: [
+        {
+          validator: Number.isInteger,
+          message: 'Available seats must be a whole number.',
+        },
+        {
+          validator(value) {
+            return this.totalSeats == null || value <= this.totalSeats;
+          },
+          message: 'Available seats cannot exceed total seats.',
+        },
+      ],
     },
     status: {
       type: String,

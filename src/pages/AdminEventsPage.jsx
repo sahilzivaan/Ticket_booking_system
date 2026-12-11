@@ -28,6 +28,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, CATEGORY_STYLES } from '../data/mockData';
 import SearchableSelect from '../components/SearchableSelect';
+import { normalizeEventCode } from '../utils/bookingRules';
 import { showConfirmDialog } from '../utils/swal';
 
 const EVENT_CATEGORIES = CATEGORIES.filter((c) => c !== 'All');
@@ -215,10 +216,19 @@ export default function AdminEventsPage() {
     setAdditionalSeats('25');
   };
 
-  const validateForm = () => {
+  const validateForm = (editingId = null) => {
     const errors = {};
     if (!formData.name.trim()) errors.name = 'Event name is required.';
-    if (!formData.code.trim()) errors.code = 'Event code is required.';
+    const normalizedCode = normalizeEventCode(formData.code);
+    if (!normalizedCode) {
+      errors.code = 'Event code is required.';
+    } else if (
+      events.some(
+        (ev) => ev.id !== editingId && normalizeEventCode(ev.code) === normalizedCode
+      )
+    ) {
+      errors.code = `Event code "${normalizedCode}" already exists. Use a unique code.`;
+    }
     if (!formData.venue.trim()) errors.venue = 'Venue is required.';
     if (!formData.date.trim()) errors.date = 'Event date is required.';
     if (!formData.time.trim()) errors.time = 'Event time is required.';
@@ -245,24 +255,30 @@ export default function AdminEventsPage() {
   const handleAddSubmit = (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-    addEvent({
+    const created = addEvent({
       ...formData,
+      code: normalizeEventCode(formData.code),
       price: Number(formData.price),
       totalSeats: Number(formData.totalSeats),
       status: 'Upcoming',
     });
-    setIsAddOpen(false);
+    if (created) {
+      setIsAddOpen(false);
+    }
   };
 
   const handleEditSubmit = (e) => {
     e.preventDefault();
-    if (!editTarget || !validateForm()) return;
-    updateEvent(editTarget.id, {
+    if (!editTarget || !validateForm(editTarget.id)) return;
+    const updated = updateEvent(editTarget.id, {
       ...formData,
+      code: normalizeEventCode(formData.code),
       price: Number(formData.price),
       totalSeats: Number(formData.totalSeats),
     });
-    setEditTarget(null);
+    if (updated) {
+      setEditTarget(null);
+    }
   };
 
   const handleAddSeatsSubmit = (e) => {
