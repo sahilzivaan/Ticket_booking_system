@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CalendarDays,
   Ticket,
@@ -104,7 +104,11 @@ export default function AdminEventsPage() {
   } = useApp();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('events');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'bookings' ? 'bookings' : 'events';
+  const setActiveTab = (tab) => {
+    setSearchParams(tab === 'bookings' ? { tab: 'bookings' } : {}, { replace: true });
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useBodyScrollLock(mobileMenuOpen);
@@ -585,16 +589,6 @@ export default function AdminEventsPage() {
               </button>
             );
           })}
-
-          <div className="my-4 border-t border-white/15" />
-
-          <Link
-            to="/events"
-            className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-200/80 transition-all hover:bg-white/10 hover:text-white"
-          >
-            <Globe className="h-4 w-4 shrink-0 text-sky-300" />
-            <span>Browse Live Site</span>
-          </Link>
         </nav>
       </div>
 
@@ -706,71 +700,71 @@ export default function AdminEventsPage() {
           </div>
 
           {/* 4 Dashboard Statistics Cards */}
-          <section className="mb-6 sm:mb-8 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-teal-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+          <section className="mb-6 sm:mb-8 grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-teal-500 bg-white p-3.5 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Events
                 </span>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
-                  <CalendarDays className="h-5 w-5" />
+                <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
+                  <CalendarDays className="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+              <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 {stats.totalEvents}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                 Listed across all categories
               </p>
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-indigo-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-indigo-500 bg-white p-3.5 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Upcoming Events
                 </span>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
-                  <Flame className="h-5 w-5" />
+                <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
+                  <Flame className="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+              <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 {stats.upcomingEvents}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                 Active &amp; open for booking
               </p>
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-emerald-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-emerald-500 bg-white p-3.5 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Seats
                 </span>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
-                  <Armchair className="h-5 w-5" />
+                <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                  <Armchair className="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+              <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 {stats.totalSeats.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                 {stats.availableSeats.toLocaleString()} seats still available
               </p>
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-amber-500 bg-white p-4 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
+            <div className="min-w-0 rounded-2xl border border-stone-200/80 border-t-2 border-t-amber-500 bg-white p-3.5 sm:p-5 shadow-sm transition-all hover:-translate-y-0.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Bookings
                 </span>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
-                  <Users className="h-5 w-5" />
+                <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
+                  <Users className="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
               </div>
-              <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+              <p className="mt-2.5 sm:mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 {stats.totalBookings}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                 Customer ticket orders
               </p>
             </div>
