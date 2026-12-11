@@ -1,6 +1,11 @@
+import crypto from 'node:crypto';
 import mongoose from 'mongoose';
-import { Event } from '../../database/models/index.js';
-import { isEventPast, parseEventDateTime } from '../../src/utils/bookingRules.js';
+import { Booking, Event } from '../../database/models/index.js';
+import {
+  formatBookingTimestamp,
+  isEventPast,
+  parseEventDateTime,
+} from '../../src/utils/bookingRules.js';
 
 const VALID_CATEGORIES = [
   'Music',
@@ -445,6 +450,159 @@ export async function deleteEvent(req, res, next) {
     return res.status(200).json({
       message: `Deleted "${deletedEvent.name}".`,
       event: sanitizeEvent(deletedEvent),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+function sanitizeBooking(bookingDoc) {
+  return {
+    id: bookingDoc.bookingCode,
+    bookingId: bookingDoc._id.toString(),
+    bookingCode: bookingDoc.bookingCode,
+    userId: bookingDoc.user ? bookingDoc.user.toString() : null,
+    eventId: bookingDoc.event.toString(),
+    eventName: bookingDoc.eventName,
+    eventCode: bookingDoc.eventCode,
+    category: bookingDoc.category,
+    eventDate: bookingDoc.eventDate,
+    eventTime: bookingDoc.eventTime,
+    venue: bookingDoc.venue,
+    image: bookingDoc.image,
+    tickets: bookingDoc.tickets,
+    pricePerTicket: bookingDoc.pricePerTicket,
+    totalAmount: bookingDoc.totalAmount,
+    bookingDate: bookingDoc.bookingDate,
+    bookedAt: bookingDoc.bookedAt,
+    status: bookingDoc.status,
+    customerName: bookingDoc.customerName,
+    customerEmail: bookingDoc.customerEmail,
+  };
+}
+
+/**
+ * POST /api/events/:id/book
+ * Books tickets for an event and atomically decrements `availableSeats`.
+ * Open to both guests and authenticated users.
+ */
+export async function bookEvent(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid event ID.' });
+    }
+
+    const rawTickets = req.body?.tickets;
+    const hasTickets =
+      rawTickets !== undefined && rawTickets !== null && rawTickets !== '';
+    const tickets = hasTickets ? Number(rawTickets) : NaN;
+    if (!hasTickets || !Number.isInteger(tickets) || tickets < 1) {
+      const message = 'Number of tickets must be a whole number of at least 1.';
+      return res.status(400).json({
+        message,
+        errors: { tickets: message },
+      });
+    }
+
+    const existingEvent = await Event.findById(id).lean();
+    if (!existingEvent) {
+      return res.status(404).json({ message: 'Event not found.' });
+    }
+
+    if (isEventPast(existingEvent)) {
+      return res.status(400).json({
+        message: 'This event has already passed and cannot be booked.',
+      });
+    }
+
+    const rawCustomerName =
+      typeof req.body?.customerName === 'string' ? req.body.customerName.trim() : '';
+    const rawCustomerEmail =
+      typeof req.body?.customerEmail === 'string'
+        ? req.body.customerEmail.trim().toLowerCase()
+        : '';
+
+    if (rawCustomerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawCustomerEmail)) {
+      const message = 'Please provide a valid email address.';
+      return res.status(400).json({
+        message,
+        errors: { customerEmail: message },
+      });
+    }
+
+    const customerName = rawCustomerName || req.user?.name || 'Guest';
+    const customerEmail = rawCustomerEmail || req.user?.email || 'guest@pulsestage.io';
+
+    let updatedEvent = await Event.findOneAndUpdate(
+      { _id: id, availableSeats: { $gte: tickets } },
+      { $inc: { availableSeats: -tickets } },
+      { returnDocument: 'after' }
+    );
+
+    if (!updatedEvent) {
+      const latestEvent = await Event.findById(id).lean();
+      if (!latestEvent) {
+        return res.status(404).json({ message: 'Event not found.' });
+      }
+      const message =
+        latestEvent.availableSeats === 0
+          ? 'This event is sold out.'
+          : `Only ${latestEvent.availableSeats} seat(s) available for this booking.`;
+      return res.status(400).json({
+        message,
+        errors: { tickets: message },
+      });
+    }
+
+    const prevStatus = updatedEvent.status;
+    if (updatedEvent.availableSeats === 0 && updatedEvent.status !== 'Sold Out') {
+      updatedEvent =
+        (await Event.findByIdAndUpdate(
+          id,
+          { $set: { status: 'Sold Out' } },
+          { returnDocument: 'after' }
+        )) || updatedEvent;
+    }
+
+    const now = new Date();
+    const bookingCode = `BK-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+    let createdBooking;
+    try {
+      createdBooking = await Booking.create({
+        bookingCode,
+        ...(req.user?._id ? { user: req.user._id } : {}),
+        event: updatedEvent._id,
+        eventName: updatedEvent.name,
+        eventCode: updatedEvent.code,
+        category: updatedEvent.category,
+        eventDate: updatedEvent.date,
+        eventTime: updatedEvent.time,
+        venue: updatedEvent.venue,
+        image: updatedEvent.image || '',
+        tickets,
+        pricePerTicket: updatedEvent.price,
+        totalAmount: Number((updatedEvent.price * tickets).toFixed(2)),
+        bookingDate: formatBookingTimestamp(now),
+        bookedAt: now,
+        status: 'Confirmed',
+        customerName,
+        customerEmail,
+      });
+    } catch (bookingError) {
+      // Roll back seat decrement if creating the booking document fails
+      await Event.findByIdAndUpdate(id, {
+        $inc: { availableSeats: tickets },
+        ...(prevStatus !== 'Sold Out' ? { $set: { status: prevStatus } } : {}),
+      });
+      throw bookingError;
+    }
+
+    return res.status(201).json({
+      message: `Booked ${tickets} ticket${tickets > 1 ? 's' : ''} for ${updatedEvent.name}!`,
+      booking: sanitizeBooking(createdBooking),
+      event: sanitizeEvent(updatedEvent),
     });
   } catch (error) {
     return next(error);

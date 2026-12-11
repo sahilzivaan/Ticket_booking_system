@@ -33,6 +33,35 @@ export async function requireAuth(req, res, next) {
 }
 
 /**
+ * Express middleware that attaches `req.user` when a valid Bearer JWT is provided,
+ * but allows unauthenticated requests to proceed as guests without error.
+ */
+export async function optionalAuth(req, _res, next) {
+  try {
+    const authHeader = req.headers.authorization || '';
+    const [scheme, token] = authHeader.split(' ');
+
+    if (scheme !== 'Bearer' || !token) {
+      return next();
+    }
+
+    const payload = verifyToken(token);
+    if (!payload?.sub) {
+      return next();
+    }
+
+    const user = await User.findById(payload.sub).select('-passwordHash');
+    if (user) {
+      req.user = user;
+      req.auth = payload;
+    }
+    return next();
+  } catch {
+    return next();
+  }
+}
+
+/**
  * Express middleware that ensures the authenticated user has the `admin` role.
  * Must be used after `requireAuth`.
  */

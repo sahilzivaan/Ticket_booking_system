@@ -5,7 +5,6 @@ import {
   normalizeEventCode,
   isEventPast,
   isBookingOwner,
-  formatBookingTimestamp,
 } from '../utils/bookingRules';
 
 const AppContext = createContext(null);
@@ -248,12 +247,7 @@ export function AppProvider({ children }) {
   }, [showToast]);
 
   const bookEvent = useCallback(
-    (eventId, ticketCount) => {
-      if (!user) {
-        showToast('Please sign in to book tickets.', 'error');
-        return false;
-      }
-
+    async (eventId, ticketCount, guestDetails = {}) => {
       const target = events.find((e) => e.id === eventId);
       if (!target) {
         showToast('Event not found.', 'error');
@@ -281,49 +275,51 @@ export function AppProvider({ children }) {
         return false;
       }
 
-      const now = new Date();
-      const newRemaining = target.availableSeats - parsedTickets;
-      setEvents((prev) =>
-        prev.map((ev) =>
-          ev.id === eventId
-            ? {
-                ...ev,
-                availableSeats: newRemaining,
-                status: newRemaining === 0 ? 'Sold Out' : ev.status,
-              }
-            : ev
-        )
-      );
+      const token = localStorage.getItem('pulsestage_token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
 
-      const newBooking = {
-        id: `BK-${Math.floor(10000 + Math.random() * 90000)}`,
-        userId: user.id || user._id || `usr-${String(user.email || '').toLowerCase()}`,
-        eventId: target.id,
-        eventName: target.name,
-        eventCode: target.code,
-        category: target.category,
-        eventDate: target.date,
-        eventTime: target.time,
-        venue: target.venue,
-        image: target.image,
-        tickets: parsedTickets,
-        pricePerTicket: target.price,
-        totalAmount: Number((target.price * parsedTickets).toFixed(2)),
-        bookingDate: formatBookingTimestamp(now),
-        bookedAt: now.toISOString(),
-        status: 'Confirmed',
-        customerName: user.name,
-        customerEmail: user.email,
-      };
+      try {
+        const response = await fetch(`/api/events/${encodeURIComponent(eventId)}/book`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            tickets: parsedTickets,
+            ...(guestDetails.customerName ? { customerName: guestDetails.customerName } : {}),
+            ...(guestDetails.customerEmail ? { customerEmail: guestDetails.customerEmail } : {}),
+          }),
+        });
 
-      setBookings((prev) => [newBooking, ...prev]);
-      showToast(
-        `Booked ${parsedTickets} ticket${parsedTickets > 1 ? 's' : ''} for ${target.name}!`,
-        'success'
-      );
-      return true;
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          showToast(data.message || 'Failed to book tickets.', 'error');
+          return false;
+        }
+
+        if (data.event) {
+          setEvents((prev) =>
+            prev.map((ev) => (ev.id === eventId ? data.event : ev))
+          );
+        }
+
+        if (data.booking) {
+          setBookings((prev) => [data.booking, ...prev]);
+        }
+
+        showToast(
+          data.message ||
+            `Booked ${parsedTickets} ticket${parsedTickets > 1 ? 's' : ''} for ${target.name}!`,
+          'success'
+        );
+        return true;
+      } catch {
+        showToast('Unable to reach the server. Please try again.', 'error');
+        return false;
+      }
     },
-    [events, user, showToast]
+    [events, showToast]
   );
 
   const cancelBooking = useCallback(

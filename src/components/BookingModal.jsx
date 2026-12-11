@@ -16,6 +16,7 @@ import { isEventPast } from '../utils/bookingRules';
 export default function BookingModal({ event, isOpen, onClose }) {
   const { bookEvent } = useApp();
   const [ticketCount, setTicketCount] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [prevSessionKey, setPrevSessionKey] = useState(`${isOpen}-${event?.id}`);
 
   const sessionKey = `${isOpen}-${event?.id}`;
@@ -23,6 +24,7 @@ export default function BookingModal({ event, isOpen, onClose }) {
     setPrevSessionKey(sessionKey);
     if (isOpen) {
       setTicketCount(1);
+      setIsSubmitting(false);
     }
   }
 
@@ -58,24 +60,29 @@ export default function BookingModal({ event, isOpen, onClose }) {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
-  const handleConfirm = () => {
-    if (isBookingDisabled) return;
+  const handleConfirm = async () => {
+    if (isBookingDisabled || isSubmitting) return;
     if (!Number.isInteger(ticketCount) || ticketCount < 1 || ticketCount > maxSeats) return;
-    const success = bookEvent(event.id, ticketCount);
-    if (success) {
-      onClose?.();
-      showSuccessAlert({
-        title: 'Booking Confirmed!',
-        html: `
-          <div style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:8px;">
-            <p style="font-weight:600;color:#0f172a;margin:0 0 4px 0;">${escapeHtml(event.name)}</p>
-            <p style="font-size:12px;color:#64748b;margin:0;">
-              ${ticketCount} Ticket${ticketCount > 1 ? 's' : ''} · <strong>$${totalAmount.toLocaleString()}</strong> total · ${escapeHtml(event.date)}
-            </p>
-          </div>
-        `,
-        confirmButtonText: 'Awesome!',
-      });
+    setIsSubmitting(true);
+    try {
+      const success = await bookEvent(event.id, ticketCount);
+      if (success) {
+        onClose?.();
+        showSuccessAlert({
+          title: 'Booking Confirmed!',
+          html: `
+            <div style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:8px;">
+              <p style="font-weight:600;color:#0f172a;margin:0 0 4px 0;">${escapeHtml(event.name)}</p>
+              <p style="font-size:12px;color:#64748b;margin:0;">
+                ${ticketCount} Ticket${ticketCount > 1 ? 's' : ''} · <strong>$${totalAmount.toLocaleString()}</strong> total · ${escapeHtml(event.date)}
+              </p>
+            </div>
+          `,
+          confirmButtonText: 'Awesome!',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -218,12 +225,18 @@ export default function BookingModal({ event, isOpen, onClose }) {
 
             <button
               type="button"
-              disabled={isBookingDisabled}
+              disabled={isBookingDisabled || isSubmitting}
               onClick={handleConfirm}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white gradient-primary border border-transparent hover:opacity-95 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
             >
               <Ticket className="w-4 h-4" />
-              {isPastEvent ? 'Event Passed' : isSoldOut ? 'Sold Out' : 'Confirm Booking'}
+              {isPastEvent
+                ? 'Event Passed'
+                : isSoldOut
+                  ? 'Sold Out'
+                  : isSubmitting
+                    ? 'Booking...'
+                    : 'Confirm Booking'}
             </button>
           </div>
         </div>
