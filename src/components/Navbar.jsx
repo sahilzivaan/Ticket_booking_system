@@ -4,7 +4,6 @@ import {
   Sparkles,
   Calendar,
   Ticket,
-  ShieldCheck,
   LogOut,
   ChevronDown,
   Menu,
@@ -16,7 +15,6 @@ import { useApp } from '../context/AppContext';
 const NAV_LINKS = [
   { label: 'Events', to: '/events', icon: Calendar },
   { label: 'My Bookings', to: '/my-bookings', icon: Ticket },
-  { label: 'Admin', to: '/admin/events', icon: ShieldCheck },
 ];
 
 export default function Navbar() {
@@ -55,9 +53,7 @@ export default function Navbar() {
     };
   }, []);
 
-  const isActive = (path) =>
-    location.pathname === path ||
-    (path === '/admin/events' && location.pathname.startsWith('/admin'));
+  const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
     logout();
@@ -172,14 +168,6 @@ export default function Navbar() {
                     >
                       <Ticket className="w-4 h-4 text-teal-600" />
                       My Bookings
-                    </Link>
-                    <Link
-                      to="/admin/events"
-                      role="menuitem"
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-stone-100/70 transition-colors"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-indigo-600" />
-                      Admin Dashboard
                     </Link>
                   </div>
 
