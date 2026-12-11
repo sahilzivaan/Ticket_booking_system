@@ -12,7 +12,7 @@ export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="min-h-screen bg-luxury-canvas text-slate-900">
           <Routes>
             <Route path="/" element={<Navigate to="/events" replace />} />
             <Route path="/login" element={<LoginPage />} />

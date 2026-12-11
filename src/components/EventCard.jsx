@@ -13,17 +13,17 @@ import { CATEGORY_STYLES } from '../data/mockData';
 const STATUS_BADGES = {
   Trending: {
     className:
-      'gradient-coral text-white border border-white/25 shadow-sm',
+      'gradient-coral text-white border border-white/30 shadow-sm',
     icon: Flame,
   },
   Upcoming: {
     className:
-      'bg-white/90 text-sky-700 border border-sky-200/80 backdrop-blur-md',
+      'bg-white/95 text-indigo-700 border border-indigo-200/80 backdrop-blur-md shadow-sm',
     icon: Sparkles,
   },
   'Sold Out': {
     className:
-      'bg-white/90 text-rose-600 border border-rose-200 backdrop-blur-md',
+      'bg-white/95 text-rose-600 border border-rose-200/80 backdrop-blur-md shadow-sm',
     icon: Ban,
   },
 };
@@ -45,11 +45,12 @@ export default function EventCard({ event, onBook }) {
     100,
     Math.round((availSeats / totalSeats) * 100)
   );
+  const isLowSeats = !isSoldOut && availSeats <= 25;
 
   return (
-    <article className="group flex flex-col rounded-2xl bg-white/90 backdrop-blur-md border border-slate-200/80 hover:border-slate-300 overflow-hidden transition-all duration-300 shadow-sm">
+    <article className="group flex flex-col rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:border-teal-300/80 hover:-translate-y-1 transition-all duration-300 overflow-hidden">
       {/* Cover Image */}
-      <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+      <div className="relative h-52 w-full overflow-hidden bg-stone-100">
         {event.image ? (
           <img
             src={event.image}
@@ -63,10 +64,10 @@ export default function EventCard({ event, onBook }) {
           <div className="w-full h-full gradient-primary opacity-25" />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent" />
 
         {/* Top Badges */}
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${statusConfig.className}`}
           >
@@ -74,41 +75,64 @@ export default function EventCard({ event, onBook }) {
             {effectiveStatus}
           </span>
 
-          <span
-            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border backdrop-blur-md ${categoryClass}`}
-          >
-            {event.category}
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-white/95 text-slate-800 border border-stone-200/80 backdrop-blur-md shadow-sm">
+            {event.code}
           </span>
         </div>
 
-        {/* Bottom Code Pill */}
-        <div className="absolute bottom-3 left-3">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-white/90 text-slate-800 border border-slate-200/80 backdrop-blur-md">
-            {event.code}
-          </span>
+        {/* Bottom-Left Floating Price Badge */}
+        <div className="absolute bottom-3.5 left-3.5">
+          <div className="inline-flex items-baseline gap-1 px-3 py-1 rounded-xl bg-white/95 backdrop-blur-md border border-stone-200/80 shadow-sm">
+            <span className="text-sm font-bold tracking-tight text-slate-900">
+              ${event.price}
+            </span>
+            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              / pass
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Card Body */}
-      <div className="flex flex-col flex-1 p-5 space-y-4">
-        <div className="space-y-2">
-          <h3 className="text-lg font-semibold tracking-tight text-slate-900 line-clamp-2 group-hover:text-teal-700 transition-colors">
+      <div className="flex flex-col flex-1 p-6 space-y-4">
+        <div className="space-y-2.5">
+          {/* Category Pill + Organizer Micro-tag */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${categoryClass}`}
+            >
+              {event.category}
+            </span>
+            {event.organizer && (
+              <span className="text-[11px] font-medium text-amber-700 bg-amber-50/80 border border-amber-200/70 px-2 py-0.5 rounded-full truncate max-w-[160px]">
+                {event.organizer}
+              </span>
+            )}
+          </div>
+
+          <h3 className="text-lg font-bold tracking-tight text-slate-900 line-clamp-2 group-hover:text-teal-700 transition-colors">
             {event.name}
           </h3>
 
-          <div className="space-y-1.5 text-xs text-slate-600">
-            <div className="flex items-center gap-4">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+          <div className="space-y-2 pt-0.5 text-xs text-slate-600">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                <span className="w-5 h-5 rounded-md bg-teal-50 border border-teal-200/70 flex items-center justify-center shrink-0">
+                  <Calendar className="w-3 h-3 text-teal-600" />
+                </span>
                 {event.date}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                <span className="w-5 h-5 rounded-md bg-indigo-50 border border-indigo-200/70 flex items-center justify-center shrink-0">
+                  <Clock className="w-3 h-3 text-indigo-600" />
+                </span>
                 {event.time}
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+            <div className="flex items-center gap-1.5 font-medium text-slate-600">
+              <span className="w-5 h-5 rounded-md bg-rose-50 border border-rose-200/70 flex items-center justify-center shrink-0">
+                <MapPin className="w-3 h-3 text-rose-500" />
+              </span>
               <span className="truncate">{event.venue}</span>
             </div>
           </div>
@@ -117,14 +141,14 @@ export default function EventCard({ event, onBook }) {
         {/* Seat Availability Progress */}
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-500">Availability</span>
+            <span className="text-slate-500 font-medium">Availability</span>
             <span
-              className={`font-medium ${
+              className={`font-semibold ${
                 isSoldOut
                   ? 'text-rose-600'
-                  : availSeats <= 25
-                  ? 'text-orange-600'
-                  : 'text-slate-800'
+                  : isLowSeats
+                  ? 'text-rose-600'
+                  : 'text-teal-700'
               }`}
             >
               {isSoldOut
@@ -132,12 +156,12 @@ export default function EventCard({ event, onBook }) {
                 : `${availSeats} / ${totalSeats} seats`}
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-stone-100 border border-stone-200/60 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 isSoldOut
                   ? 'bg-rose-400'
-                  : availSeats <= 25
+                  : isLowSeats
                   ? 'gradient-coral'
                   : 'gradient-primary'
               }`}
@@ -146,11 +170,11 @@ export default function EventCard({ event, onBook }) {
           </div>
         </div>
 
-        {/* Footer Price + Action */}
-        <div className="mt-auto pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3">
+        {/* Footer Action */}
+        <div className="mt-auto pt-4 border-t border-stone-200/80 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
-              Ticket Price
+            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+              Starting From
             </p>
             <p className="text-xl font-bold tracking-tight text-slate-900">
               ${event.price}
@@ -161,9 +185,9 @@ export default function EventCard({ event, onBook }) {
             type="button"
             disabled={isSoldOut}
             onClick={() => onBook?.(event)}
-            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
               isSoldOut
-                ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                ? 'bg-stone-100 text-slate-400 border border-stone-200 cursor-not-allowed'
                 : 'gradient-primary text-white border border-transparent hover:opacity-95 active:scale-[0.98] shadow-sm cursor-pointer'
             }`}
           >

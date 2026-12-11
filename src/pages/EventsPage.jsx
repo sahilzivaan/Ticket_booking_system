@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Search,
   Sparkles,
+  Crown,
   Flame,
   Calendar,
   MapPin,
@@ -11,6 +12,10 @@ import {
   Ticket,
   ArrowUpRight,
   SearchX,
+  ShieldCheck,
+  Zap,
+  Compass,
+  Headphones,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -22,6 +27,33 @@ import { useApp } from '../context/AppContext';
 import { CATEGORIES, CATEGORY_STYLES } from '../data/mockData';
 
 const MAX_PRICE_LIMIT = 350;
+
+const LUXURY_PERKS = [
+  {
+    title: 'Curated Venues',
+    subtitle: 'Handpicked iconic halls & arenas',
+    icon: Compass,
+    badgeClass: 'bg-teal-50 text-teal-700 border-teal-200/80',
+  },
+  {
+    title: 'Instant Digital Passes',
+    subtitle: 'QR-verified entry in seconds',
+    icon: Zap,
+    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+  },
+  {
+    title: 'Verified Organizers',
+    subtitle: '100% authentic primary allocations',
+    icon: ShieldCheck,
+    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/80',
+  },
+  {
+    title: '24/7 Concierge',
+    subtitle: 'Dedicated priority guest support',
+    icon: Headphones,
+    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/80',
+  },
+];
 
 export default function EventsPage() {
   const { user, events } = useApp();
@@ -72,6 +104,10 @@ export default function EventsPage() {
   const featuredEvents = useMemo(() => {
     return events.filter((ev) => ev.featured || ev.status === 'Trending').slice(0, 3);
   }, [events]);
+
+  const spotlightEvent = featuredEvents[0] || events[0] || null;
+  const isSpotlightSoldOut =
+    spotlightEvent && (spotlightEvent.availableSeats === 0 || spotlightEvent.status === 'Sold Out');
 
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -141,142 +177,250 @@ export default function EventsPage() {
     setTimeout(() => setIsLoading(false), 300);
   };
 
+  const leadFeatured = featuredEvents[0] || null;
+  const secondaryFeatured = featuredEvents.slice(1);
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-luxury-canvas text-slate-900">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Dashboard Header & Promotional Hero Banner */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-600 via-sky-600 to-cyan-600 border border-teal-500/20 shadow-sm p-6 sm:p-8 text-white">
-          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-orange-400/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-cyan-300/25 blur-3xl" />
+        {/* 1. Luxury Split-Hero Banner */}
+        <section className="relative overflow-hidden rounded-3xl gradient-luxury-hero border border-white/20 shadow-sm p-6 sm:p-8 lg:p-10 text-white">
+          {/* Subtle Ambient Light Orbs */}
+          <div className="pointer-events-none absolute -top-28 -right-20 h-80 w-80 rounded-full bg-rose-400/25 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-teal-300/25 blur-3xl" />
+          <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-64 rounded-full bg-amber-300/15 blur-3xl" />
 
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25 backdrop-blur-md">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-200" />
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left Column: Editorial Headline & Frosted Search */}
+            <div className={`${spotlightEvent ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-5`}>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25 backdrop-blur-md">
+                  <Crown className="h-3.5 w-3.5 text-amber-200" />
                   Welcome back, {user?.name || 'Explorer'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25 backdrop-blur-md">
-                  {events.length} Live Experiences
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/25 backdrop-blur-md">
+                  <Sparkles className="h-3.5 w-3.5 text-teal-200" />
+                  {events.length} Curated Live Experiences
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
-                Discover <span className="text-amber-200">Extraordinary</span> Live Events
-              </h1>
-              <p className="text-sm sm:text-base text-white/90 max-w-xl">
-                Browse sold-out-fast concerts, flagship tech summits, sports showcases, and hands-on workshops with instant QR passes.
-              </p>
+              <div className="space-y-2.5">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+                  Discover <span className="text-amber-200">Extraordinary</span> Live Moments
+                </h1>
+                <p className="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
+                  Private concerts, flagship summits, championship showcases, and masterclasses — reserved effortlessly with instant digital passes.
+                </p>
+              </div>
+
+              {/* Sleek Frosted-White Search Bar */}
+              <form
+                onSubmit={handleHeroSearch}
+                className="w-full max-w-2xl bg-white/95 rounded-2xl p-2 shadow-sm border border-white/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+              >
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => handleSearchInputChange(e.target.value)}
+                    placeholder="Search concerts, summits, venues, or codes..."
+                    className="w-full bg-transparent rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 gradient-coral text-white hover:opacity-95 px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
+                >
+                  <Search className="h-4 w-4" />
+                  Search
+                </button>
+              </form>
             </div>
 
-            {/* Hero Search Bar */}
-            <form
-              onSubmit={handleHeroSearch}
-              className="w-full lg:w-[440px] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
-            >
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  value={searchInput}
-                  onChange={(e) => handleSearchInputChange(e.target.value)}
-                  placeholder="Search concerts, summits, venues..."
-                  className="w-full bg-white/95 border border-white/40 rounded-lg pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors shadow-sm"
-                />
+            {/* Right Column (lg:): VIP Spotlight Card */}
+            {spotlightEvent && (
+              <div className="hidden lg:block lg:col-span-5">
+                <div className="bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl p-4 text-white space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-400/20 text-amber-100 border border-amber-300/30">
+                      <Crown className="h-3 w-3 text-amber-200" />
+                      VIP Spotlight
+                    </span>
+                    <span className="text-xs font-medium text-white/80">
+                      {spotlightEvent.category}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl border border-white/20">
+                      <img
+                        src={spotlightEvent.image}
+                        alt={spotlightEvent.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <h2 className="text-base font-semibold tracking-tight text-white line-clamp-2">
+                        {spotlightEvent.name}
+                      </h2>
+                      <p className="flex items-center gap-1.5 text-xs text-white/85">
+                        <Calendar className="h-3.5 w-3.5 text-amber-200 shrink-0" />
+                        <span className="truncate">
+                          {spotlightEvent.date} · {spotlightEvent.time}
+                        </span>
+                      </p>
+                      <p className="flex items-center gap-1.5 text-xs text-white/80 truncate">
+                        <MapPin className="h-3.5 w-3.5 text-teal-200 shrink-0" />
+                        <span className="truncate">{spotlightEvent.venue}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-white/20">
+                    <div>
+                      <span className="text-xs uppercase tracking-wider text-white/70 block">
+                        Starting from
+                      </span>
+                      <span className="text-xl font-bold tracking-tight text-white">
+                        ${spotlightEvent.price}
+                      </span>
+                      <span className="text-xs text-white/75 ml-1">/ pass</span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isSpotlightSoldOut}
+                      onClick={() => setSelectedEvent(spotlightEvent)}
+                      className="inline-flex items-center gap-1.5 bg-white text-slate-900 hover:bg-amber-50 disabled:bg-white/40 disabled:text-white/70 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      {isSpotlightSoldOut ? 'Sold Out' : 'Reserve Spot'}
+                      {!isSpotlightSoldOut && <ArrowUpRight className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+                </div>
               </div>
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
-              >
-                <Search className="h-4 w-4" />
-                Search
-              </button>
-            </form>
+            )}
           </div>
         </section>
 
-        {/* Featured / Trending Events Highlight Section */}
-        {featuredEvents.length > 0 && (
+        {/* 2. Luxury Trust & Perks Strip */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {LUXURY_PERKS.map((perk) => {
+            const Icon = perk.icon;
+            return (
+              <div
+                key={perk.title}
+                className="bg-white/90 border border-stone-200/80 rounded-2xl p-4 shadow-sm flex items-center gap-3.5 transition-all duration-200 hover:border-stone-300"
+              >
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${perk.badgeClass}`}
+                >
+                  <Icon className="h-4.5 w-4.5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold tracking-tight text-slate-900 truncate">
+                    {perk.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 truncate">{perk.subtitle}</p>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* 3. Asymmetric Bento Featured & Trending Section */}
+        {leadFeatured && (
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 border border-orange-200">
-                  <Flame className="h-4 w-4 text-orange-500" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 border border-rose-200/80">
+                  <Flame className="h-4 w-4 text-rose-600" />
                 </div>
                 <div>
                   <h2 className="text-lg font-semibold tracking-tight text-slate-900">
                     Featured &amp; Trending
                   </h2>
                   <p className="text-xs text-slate-500">
-                    High-demand passes selling quickly this week
+                    Editorial picks &amp; high-demand passes selling quickly this week
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {featuredEvents.map((ev) => {
-                const isSoldOut = ev.availableSeats === 0 || ev.status === 'Sold Out';
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {/* Large Editorial Lead Card */}
+              {(() => {
+                const isSoldOut =
+                  leadFeatured.availableSeats === 0 || leadFeatured.status === 'Sold Out';
                 return (
                   <div
-                    key={ev.id}
-                    className="group relative overflow-hidden rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 flex flex-col"
+                    className={`${
+                      secondaryFeatured.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'
+                    } group relative overflow-hidden rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 grid grid-cols-1 md:grid-cols-12`}
                   >
-                    <div className="relative h-36 overflow-hidden">
+                    <div className="relative md:col-span-6 h-56 md:h-auto min-h-[240px] overflow-hidden">
                       <img
-                        src={ev.image}
-                        alt={ev.name}
+                        src={leadFeatured.image}
+                        alt={leadFeatured.name}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/20 to-transparent" />
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-slate-900/15 to-transparent" />
+                      <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border backdrop-blur-md ${
-                            CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other
+                            CATEGORY_STYLES[leadFeatured.category] || CATEGORY_STYLES.Other
                           }`}
                         >
-                          {ev.category}
+                          {leadFeatured.category}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/90 text-orange-600 border border-orange-200 backdrop-blur-md">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/95 text-rose-600 border border-rose-200">
                           <Flame className="h-3 w-3" />
-                          {ev.status}
+                          {leadFeatured.status}
                         </span>
                       </div>
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                      <div>
-                        <h3 className="text-base font-semibold tracking-tight text-slate-900 line-clamp-1">
-                          {ev.name}
+                    <div className="md:col-span-6 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-3">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+                          Editor&apos;s Premiere Pick
+                        </span>
+                        <h3 className="text-xl font-bold tracking-tight text-slate-900 leading-snug">
+                          {leadFeatured.name}
                         </h3>
-                        <div className="mt-2 space-y-1 text-xs text-slate-500">
-                          <p className="flex items-center gap-1.5">
+                        {leadFeatured.description && (
+                          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                            {leadFeatured.description}
+                          </p>
+                        )}
+                        <div className="space-y-1.5 pt-1 text-xs text-slate-600">
+                          <p className="flex items-center gap-2">
                             <Calendar className="h-3.5 w-3.5 text-teal-600 shrink-0" />
                             <span>
-                              {ev.date} · {ev.time}
+                              {leadFeatured.date} · {leadFeatured.time}
                             </span>
                           </p>
-                          <p className="flex items-center gap-1.5 truncate">
-                            <MapPin className="h-3.5 w-3.5 text-sky-600 shrink-0" />
-                            <span className="truncate">{ev.venue}</span>
+                          <p className="flex items-center gap-2 truncate">
+                            <MapPin className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                            <span className="truncate">{leadFeatured.venue}</span>
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                      <div className="flex items-center justify-between pt-4 border-t border-stone-100">
                         <div>
-                          <span className="text-lg font-bold tracking-tight text-slate-900">
-                            ${ev.price}
+                          <span className="text-2xl font-bold tracking-tight text-slate-900">
+                            ${leadFeatured.price}
                           </span>
                           <span className="text-xs text-slate-500 ml-1">/ pass</span>
                         </div>
                         <button
                           type="button"
                           disabled={isSoldOut}
-                          onClick={() => setSelectedEvent(ev)}
-                          className="inline-flex items-center gap-1.5 gradient-primary text-white hover:opacity-95 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-400 px-3.5 py-1.5 rounded-lg text-xs font-medium shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
+                          onClick={() => setSelectedEvent(leadFeatured)}
+                          className="inline-flex items-center gap-1.5 gradient-primary text-white hover:opacity-95 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-400 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
                         >
                           {isSoldOut ? 'Sold Out' : 'Book Now'}
                           {!isSoldOut && <ArrowUpRight className="h-3.5 w-3.5" />}
@@ -285,12 +429,71 @@ export default function EventsPage() {
                     </div>
                   </div>
                 );
-              })}
+              })()}
+
+              {/* Secondary Sleek Spotlight Cards */}
+              {secondaryFeatured.length > 0 && (
+                <div className="lg:col-span-1 flex flex-col gap-4">
+                  {secondaryFeatured.map((ev) => {
+                    const isSoldOut = ev.availableSeats === 0 || ev.status === 'Sold Out';
+                    return (
+                      <div
+                        key={ev.id}
+                        className="group flex-1 rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 p-4 flex gap-3.5 items-center"
+                      >
+                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
+                          <img
+                            src={ev.image}
+                            alt={ev.name}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+
+                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                                  CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other
+                                }`}
+                              >
+                                {ev.category}
+                              </span>
+                            </div>
+                            <h3 className="text-sm font-semibold tracking-tight text-slate-900 line-clamp-1">
+                              {ev.name}
+                            </h3>
+                            <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 truncate">
+                              <Calendar className="h-3 w-3 text-teal-600 shrink-0" />
+                              <span className="truncate">{ev.date}</span>
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-sm font-bold tracking-tight text-slate-900">
+                              ${ev.price}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isSoldOut}
+                              onClick={() => setSelectedEvent(ev)}
+                              className="inline-flex items-center gap-1 gradient-primary text-white hover:opacity-95 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-400 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
+                            >
+                              {isSoldOut ? 'Sold Out' : 'Book'}
+                              {!isSoldOut && <ArrowUpRight className="h-3 w-3" />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </section>
         )}
 
-        {/* Category Filter Pills */}
+        {/* 4. Refined Category Pills & Filter Dock */}
         <section ref={resultsRef} className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             {CATEGORIES.map((category) => {
@@ -300,10 +503,10 @@ export default function EventsPage() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
                     active
                       ? 'gradient-primary text-white border-transparent shadow-sm'
-                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      : 'bg-white/90 border-stone-200/80 text-slate-600 hover:bg-white hover:border-stone-300 hover:text-slate-900'
                   }`}
                 >
                   {category}
@@ -312,8 +515,8 @@ export default function EventsPage() {
             })}
           </div>
 
-          {/* Search & Filters Panel */}
-          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+          {/* Search & Filters Dock */}
+          <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="h-4 w-4 text-teal-600" />
@@ -331,7 +534,7 @@ export default function EventsPage() {
                   <button
                     type="button"
                     onClick={handleClearFilters}
-                    className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 border border-stone-200 hover:border-stone-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition-all cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Clear Filters
@@ -353,7 +556,7 @@ export default function EventsPage() {
                     value={searchInput}
                     onChange={(e) => handleSearchInputChange(e.target.value)}
                     placeholder="Filter by name, code, venue..."
-                    className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
+                    className="w-full bg-white border border-stone-200 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
                   />
                 </div>
               </div>
@@ -387,7 +590,7 @@ export default function EventsPage() {
                   type="date"
                   value={fromDate}
                   onChange={(e) => setFromDate(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
+                  className="w-full bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
                 />
               </div>
 
@@ -397,13 +600,13 @@ export default function EventsPage() {
                   type="date"
                   value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
+                  className="w-full bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/30 transition-colors"
                 />
               </div>
             </div>
 
             {/* Price Range Slider */}
-            <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="pt-2 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3 flex-1 max-w-md">
                 <Ticket className="h-4 w-4 text-teal-600 shrink-0" />
                 <div className="flex-1 space-y-1">
@@ -443,8 +646,8 @@ export default function EventsPage() {
           {isLoading ? (
             <LoadingSkeleton count={6} />
           ) : filteredEvents.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-12 text-center flex flex-col items-center justify-center space-y-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 border border-slate-200">
+            <div className="rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm p-12 text-center flex flex-col items-center justify-center space-y-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-stone-100 border border-stone-200">
                 <SearchX className="h-6 w-6 text-slate-400" />
               </div>
               <div className="space-y-1 max-w-md">

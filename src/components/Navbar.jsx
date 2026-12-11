@@ -67,33 +67,41 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <header className="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-xl border-b border-stone-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-lg"
+          className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-xl"
         >
-          <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center border border-teal-600/10 shadow-sm group-hover:scale-105 transition-transform duration-200">
+          <div className="w-9 h-9 rounded-xl gradient-vibrant flex items-center justify-center border border-white/30 shadow-sm group-hover:scale-105 transition-transform duration-200">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
-          <span className="text-lg font-bold tracking-tight gradient-text">
-            PulseStage
-          </span>
+          <div className="flex flex-col leading-none">
+            <span className="text-lg font-bold tracking-tight gradient-text">
+              PulseStage
+            </span>
+            <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-amber-600 mt-0.5">
+              VIP PASSES
+            </span>
+          </div>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+        <nav
+          className="hidden md:flex items-center gap-1 bg-stone-100/80 p-1 rounded-xl border border-stone-200/60"
+          aria-label="Primary"
+        >
           {NAV_LINKS.map(({ label, to, icon: Icon }) => {
             const active = isActive(to);
             return (
               <Link
                 key={to}
                 to={to}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                   active
-                    ? 'bg-teal-50/80 text-teal-700 border border-teal-200/80'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                    ? 'bg-white text-teal-700 shadow-sm border border-stone-200/80'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
                 }`}
               >
                 <Icon
@@ -116,12 +124,14 @@ export default function Navbar() {
                 onClick={() => setProfileOpen((prev) => !prev)}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 shadow-sm"
+                className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200/80 hover:border-teal-300/80 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 shadow-sm cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center text-xs font-semibold text-white">
-                  {user.initials || 'PS'}
+                <div className="p-[1.5px] rounded-lg gradient-vibrant shadow-sm">
+                  <div className="w-7 h-7 rounded-[6.5px] bg-white flex items-center justify-center text-xs font-bold text-teal-700">
+                    {user.initials || 'PS'}
+                  </div>
                 </div>
-                <span className="text-sm font-medium text-slate-800 max-w-[130px] truncate">
+                <span className="text-sm font-semibold text-slate-800 max-w-[130px] truncate">
                   {user.name}
                 </span>
                 <ChevronDown
@@ -134,12 +144,14 @@ export default function Navbar() {
               {profileOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-64 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm overflow-hidden"
+                  className="absolute right-0 mt-2 w-64 rounded-2xl bg-white/95 backdrop-blur-xl border border-stone-200/80 shadow-sm overflow-hidden"
                 >
-                  <div className="px-4 py-3 border-b border-slate-200/80 bg-slate-50">
+                  <div className="px-4 py-3.5 border-b border-stone-200/80 bg-stone-50/70">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center text-xs font-bold text-white shrink-0">
-                        {user.initials || 'PS'}
+                      <div className="p-[1.5px] rounded-lg gradient-vibrant shrink-0">
+                        <div className="w-9 h-9 rounded-[6.5px] bg-white flex items-center justify-center text-xs font-bold text-teal-700">
+                          {user.initials || 'PS'}
+                        </div>
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-900 truncate">
@@ -156,7 +168,7 @@ export default function Navbar() {
                     <Link
                       to="/my-bookings"
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-stone-100/70 transition-colors"
                     >
                       <Ticket className="w-4 h-4 text-teal-600" />
                       My Bookings
@@ -164,19 +176,19 @@ export default function Navbar() {
                     <Link
                       to="/admin/events"
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-stone-100/70 transition-colors"
                     >
-                      <ShieldCheck className="w-4 h-4 text-sky-600" />
+                      <ShieldCheck className="w-4 h-4 text-indigo-600" />
                       Admin Dashboard
                     </Link>
                   </div>
 
-                  <div className="p-1.5 border-t border-slate-200/80">
+                  <div className="p-1.5 border-t border-stone-200/80">
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       Logout
@@ -189,13 +201,13 @@ export default function Navbar() {
             <div className="flex items-center gap-2.5">
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 transition-all duration-200"
+                className="inline-flex items-center justify-center px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-slate-900 bg-white hover:bg-stone-50 border border-stone-200/80 transition-all duration-200"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium text-white gradient-primary hover:opacity-95 border border-transparent transition-all duration-200 shadow-sm active:scale-[0.98]"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-semibold text-white gradient-primary hover:opacity-95 border border-transparent transition-all duration-200 shadow-sm active:scale-[0.98]"
               >
                 Get Started
               </Link>
@@ -209,7 +221,7 @@ export default function Navbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
-          className="md:hidden p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+          className="md:hidden p-2 rounded-xl bg-white border border-stone-200/80 text-slate-700 hover:text-slate-900 hover:bg-stone-50 transition-colors"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -217,19 +229,19 @@ export default function Navbar() {
 
       {/* Mobile Dropdown Panel */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-md">
+        <div className="md:hidden border-t border-stone-200/80 bg-white/95 backdrop-blur-xl">
           <div className="px-4 py-4 space-y-3">
-            <nav className="space-y-1" aria-label="Mobile navigation">
+            <nav className="space-y-1 bg-stone-100/70 p-1.5 rounded-2xl border border-stone-200/60" aria-label="Mobile navigation">
               {NAV_LINKS.map(({ label, to, icon: Icon }) => {
                 const active = isActive(to);
                 return (
                   <Link
                     key={to}
                     to={to}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                       active
-                        ? 'bg-teal-50/80 text-teal-700 border border-teal-200/80'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                        ? 'bg-white text-teal-700 shadow-sm border border-stone-200/80'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
                     }`}
                   >
                     <Icon
@@ -243,12 +255,14 @@ export default function Navbar() {
               })}
             </nav>
 
-            <div className="pt-3 border-t border-slate-200/80">
+            <div className="pt-3 border-t border-stone-200/80">
               {user ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-2">
-                    <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center text-xs font-bold text-white shrink-0">
-                      {user.initials || <User className="w-4 h-4" />}
+                    <div className="p-[1.5px] rounded-lg gradient-vibrant shrink-0">
+                      <div className="w-9 h-9 rounded-[6.5px] bg-white flex items-center justify-center text-xs font-bold text-teal-700">
+                        {user.initials || <User className="w-4 h-4" />}
+                      </div>
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-slate-900 truncate">
@@ -272,13 +286,13 @@ export default function Navbar() {
                 <div className="grid grid-cols-2 gap-2.5">
                   <Link
                     to="/login"
-                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-white border border-stone-200/80 hover:bg-stone-50 transition-colors"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-white gradient-primary border border-transparent shadow-sm transition-all"
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white gradient-primary border border-transparent shadow-sm transition-all"
                   >
                     Get Started
                   </Link>
