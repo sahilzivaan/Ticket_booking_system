@@ -6,6 +6,7 @@ import RegisterPage from './pages/RegisterPage';
 import EventsPage from './pages/EventsPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import AdminEventsPage from './pages/AdminEventsPage';
+import AdminEditEventPage from './pages/AdminEditEventPage';
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/events" element={<EventsPage />} />
             <Route path="/my-bookings" element={<MyBookingsPage />} />
             <Route path="/admin/events" element={<AdminEventsPage />} />
+            <Route path="/admin/events/:eventId/edit" element={<AdminEditEventPage />} />
             <Route path="*" element={<Navigate to="/events" replace />} />
           </Routes>
         </div>

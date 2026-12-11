@@ -23,54 +23,21 @@ import {
   CheckCircle2,
   XCircle,
   Flame,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, CATEGORY_STYLES } from '../data/mockData';
 import SearchableSelect from '../components/SearchableSelect';
+import AdminEventFormFields, {
+  EMPTY_EVENT_FORM,
+  validateEventForm,
+} from '../components/AdminEventFormFields';
 import { normalizeEventCode } from '../utils/bookingRules';
 import { showConfirmDialog } from '../utils/swal';
-
-const EVENT_CATEGORIES = CATEGORIES.filter((c) => c !== 'All');
-const EVENT_STATUSES = ['Trending', 'Upcoming', 'Sold Out'];
-
-const PRESET_COVERS = [
-  {
-    label: 'Concert',
-    url: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1000&q=80',
-  },
-  {
-    label: 'Tech Summit',
-    url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80',
-  },
-  {
-    label: 'Business',
-    url: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1000&q=80',
-  },
-  {
-    label: 'Workshop',
-    url: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80',
-  },
-];
 
 const STATUS_BADGE_STYLES = {
   Trending: 'bg-orange-50 text-orange-700 border-orange-200',
   Upcoming: 'bg-sky-50 text-sky-700 border-sky-200',
   'Sold Out': 'bg-slate-100 text-slate-600 border-slate-200',
-};
-
-const EMPTY_FORM = {
-  name: '',
-  code: '',
-  category: 'Music',
-  venue: '',
-  date: '',
-  time: '07:00 PM',
-  price: '',
-  totalSeats: '',
-  description: '',
-  image: PRESET_COVERS[0].url,
-  status: 'Upcoming',
 };
 
 function Modal({ isOpen, onClose, title, subtitle, maxWidth = 'max-w-2xl', children }) {
@@ -125,7 +92,6 @@ export default function AdminEventsPage() {
     events,
     bookings,
     addEvent,
-    updateEvent,
     deleteEvent,
     addSeats,
     logout,
@@ -139,13 +105,12 @@ export default function AdminEventsPage() {
 
   // Modals state
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState(null);
   const [seatsTarget, setSeatsTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [viewTarget, setViewTarget] = useState(null);
 
   // Forms state
-  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [formData, setFormData] = useState(EMPTY_EVENT_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [additionalSeats, setAdditionalSeats] = useState('25');
 
@@ -185,7 +150,7 @@ export default function AdminEventsPage() {
 
   const openAddModal = () => {
     setFormData({
-      ...EMPTY_FORM,
+      ...EMPTY_EVENT_FORM,
       code: `EVT-${Math.floor(100 + Math.random() * 900)}`,
     });
     setFormErrors({});
@@ -193,22 +158,8 @@ export default function AdminEventsPage() {
     setMobileMenuOpen(false);
   };
 
-  const openEditModal = (ev) => {
-    setEditTarget(ev);
-    setFormData({
-      name: ev.name || '',
-      code: ev.code || '',
-      category: ev.category || 'Music',
-      venue: ev.venue || '',
-      date: ev.date || '',
-      time: ev.time || '',
-      price: String(ev.price ?? ''),
-      totalSeats: String(ev.totalSeats ?? ''),
-      description: ev.description || '',
-      image: ev.image || PRESET_COVERS[0].url,
-      status: ev.status || 'Upcoming',
-    });
-    setFormErrors({});
+  const openEditPage = (ev) => {
+    navigate(`/admin/events/${ev.id}/edit`);
   };
 
   const openSeatsModal = (ev) => {
@@ -216,38 +167,8 @@ export default function AdminEventsPage() {
     setAdditionalSeats('25');
   };
 
-  const validateForm = (editingId = null) => {
-    const errors = {};
-    if (!formData.name.trim()) errors.name = 'Event name is required.';
-    const normalizedCode = normalizeEventCode(formData.code);
-    if (!normalizedCode) {
-      errors.code = 'Event code is required.';
-    } else if (
-      events.some(
-        (ev) => ev.id !== editingId && normalizeEventCode(ev.code) === normalizedCode
-      )
-    ) {
-      errors.code = `Event code "${normalizedCode}" already exists. Use a unique code.`;
-    }
-    if (!formData.venue.trim()) errors.venue = 'Venue is required.';
-    if (!formData.date.trim()) errors.date = 'Event date is required.';
-    if (!formData.time.trim()) errors.time = 'Event time is required.';
-    if (formData.price === '' || Number(formData.price) < 0 || Number.isNaN(Number(formData.price))) {
-      errors.price = 'Enter a valid ticket price.';
-    }
-    if (
-      !formData.totalSeats ||
-      Number(formData.totalSeats) <= 0 ||
-      Number.isNaN(Number(formData.totalSeats))
-    ) {
-      errors.totalSeats = 'Total seats must be greater than 0.';
-    }
-    if (!formData.description.trim()) {
-      errors.description = 'Event description is required.';
-    }
-    if (!formData.image.trim()) {
-      errors.image = 'Cover image URL is required.';
-    }
+  const validateForm = () => {
+    const errors = validateEventForm(formData, events);
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -264,20 +185,6 @@ export default function AdminEventsPage() {
     });
     if (created) {
       setIsAddOpen(false);
-    }
-  };
-
-  const handleEditSubmit = (e) => {
-    e.preventDefault();
-    if (!editTarget || !validateForm(editTarget.id)) return;
-    const updated = updateEvent(editTarget.id, {
-      ...formData,
-      code: normalizeEventCode(formData.code),
-      price: Number(formData.price),
-      totalSeats: Number(formData.totalSeats),
-    });
-    if (updated) {
-      setEditTarget(null);
     }
   };
 
@@ -320,234 +227,6 @@ export default function AdminEventsPage() {
       },
     },
   ];
-
-  const inputClass =
-    'w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-colors';
-
-  const renderEventFormFields = (isEdit = false) => (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Event Name
-          </label>
-          <input
-            type="text"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            placeholder="e.g. Neon Horizon Festival"
-            className={inputClass}
-          />
-          {formErrors.name && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.name}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Event Code
-          </label>
-          <input
-            type="text"
-            value={formData.code}
-            onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-            placeholder="e.g. EVT-MSC-101"
-            className={inputClass}
-          />
-          {formErrors.code && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.code}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Category
-          </label>
-          <SearchableSelect
-            options={EVENT_CATEGORIES}
-            value={formData.category}
-            onChange={(val) => setFormData({ ...formData, category: val })}
-            placeholder="Select category"
-          />
-        </div>
-
-        {isEdit ? (
-          <div>
-            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-              Status
-            </label>
-            <SearchableSelect
-              options={EVENT_STATUSES}
-              value={formData.status}
-              onChange={(val) => setFormData({ ...formData, status: val })}
-              placeholder="Select status"
-            />
-          </div>
-        ) : (
-          <div>
-            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-              Venue
-            </label>
-            <input
-              type="text"
-              value={formData.venue}
-              onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-              placeholder="e.g. Moscone Center, SF"
-              className={inputClass}
-            />
-            {formErrors.venue && (
-              <p className="mt-1 text-xs text-rose-600">{formErrors.venue}</p>
-            )}
-          </div>
-        )}
-      </div>
-
-      {isEdit && (
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Venue
-          </label>
-          <input
-            type="text"
-            value={formData.venue}
-            onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-            placeholder="e.g. Moscone Center, SF"
-            className={inputClass}
-          />
-          {formErrors.venue && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.venue}</p>
-          )}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Date
-          </label>
-          <input
-            type="date"
-            value={formData.date}
-            onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-            className={inputClass}
-          />
-          {formErrors.date && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.date}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Time
-          </label>
-          <input
-            type="text"
-            value={formData.time}
-            onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-            placeholder="07:00 PM"
-            className={inputClass}
-          />
-          {formErrors.time && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.time}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Ticket Price ($)
-          </label>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={formData.price}
-            onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-            placeholder="149"
-            className={inputClass}
-          />
-          {formErrors.price && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.price}</p>
-          )}
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-            Total Seats
-          </label>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={formData.totalSeats}
-            onChange={(e) =>
-              setFormData({ ...formData, totalSeats: e.target.value })
-            }
-            placeholder="300"
-            className={inputClass}
-          />
-          {formErrors.totalSeats && (
-            <p className="mt-1 text-xs text-rose-600">{formErrors.totalSeats}</p>
-          )}
-        </div>
-      </div>
-
-      <div>
-        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-          Event Image URL
-        </label>
-        <input
-          type="url"
-          value={formData.image}
-          onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-          placeholder="https://images.unsplash.com/..."
-          className={inputClass}
-        />
-        {formErrors.image && (
-          <p className="mt-1 text-xs text-rose-600">{formErrors.image}</p>
-        )}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-            <ImageIcon className="h-3.5 w-3.5" />
-            Presets:
-          </span>
-          {PRESET_COVERS.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => setFormData({ ...formData, image: preset.url })}
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                formData.image === preset.url
-                  ? 'border-teal-200 bg-teal-50 text-teal-700'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600">
-          Event Description
-        </label>
-        <textarea
-          rows={3}
-          value={formData.description}
-          onChange={(e) =>
-            setFormData({ ...formData, description: e.target.value })
-          }
-          placeholder="Describe the experience, lineup, and highlights..."
-          className={inputClass}
-        />
-        {formErrors.description && (
-          <p className="mt-1 text-xs text-rose-600">{formErrors.description}</p>
-        )}
-      </div>
-    </div>
-  );
 
   const SidebarContent = (
     <div className="flex h-full flex-col justify-between p-5 text-white">
@@ -1008,7 +687,7 @@ export default function AdminEventsPage() {
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => openEditModal(ev)}
+                                    onClick={() => openEditPage(ev)}
                                     title="Edit Event"
                                     aria-label={`Edit ${ev.name}`}
                                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer"
@@ -1067,7 +746,11 @@ export default function AdminEventsPage() {
         subtitle="Publish a new live event to the PulseStage catalog."
       >
         <form onSubmit={handleAddSubmit} className="space-y-5">
-          {renderEventFormFields(false)}
+          <AdminEventFormFields
+            formData={formData}
+            setFormData={setFormData}
+            formErrors={formErrors}
+          />
           <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
             <button
               type="button"
@@ -1087,34 +770,7 @@ export default function AdminEventsPage() {
         </form>
       </Modal>
 
-      {/* 2. Edit Event Modal */}
-      <Modal
-        isOpen={Boolean(editTarget)}
-        onClose={() => setEditTarget(null)}
-        title="Edit Event"
-        subtitle={editTarget ? `Updating ${editTarget.name}` : ''}
-      >
-        <form onSubmit={handleEditSubmit} className="space-y-5">
-          {renderEventFormFields(true)}
-          <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
-            <button
-              type="button"
-              onClick={() => setEditTarget(null)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 rounded-lg gradient-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.98]"
-            >
-              Save Changes
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* 3. Add Seats Modal */}
+      {/* 2. Add Seats Modal */}
       <Modal
         isOpen={Boolean(seatsTarget)}
         onClose={() => setSeatsTarget(null)}
@@ -1309,7 +965,7 @@ export default function AdminEventsPage() {
                 onClick={() => {
                   const target = viewTarget;
                   setViewTarget(null);
-                  openEditModal(target);
+                  openEditPage(target);
                 }}
                 className="inline-flex items-center gap-2 rounded-lg gradient-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:opacity-95"
               >
