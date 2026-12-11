@@ -382,24 +382,26 @@ export default function EventsPage() {
         </section>
 
         {/* 2. Luxury Trust & Perks Strip */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {LUXURY_PERKS.map((perk) => {
             const Icon = perk.icon;
             return (
               <div
                 key={perk.title}
-                className="bg-white/90 border border-stone-200/80 rounded-2xl p-4 shadow-sm flex items-center gap-3.5 transition-all duration-200 hover:border-stone-300"
+                className="group bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-2xl p-4 shadow-sm flex items-center gap-3.5 transition-all duration-200 hover:bg-white hover:border-teal-200/90 hover:-translate-y-0.5"
               >
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${perk.badgeClass}`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-2xs transition-transform duration-200 group-hover:scale-105 ${perk.badgeClass}`}
                 >
-                  <Icon className="h-4.5 w-4.5" />
+                  <Icon className="h-5 w-5" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-semibold tracking-tight text-slate-900 truncate">
                     {perk.title}
                   </h3>
-                  <p className="text-xs text-slate-500 truncate">{perk.subtitle}</p>
+                  <p className="text-xs text-slate-500 mt-0.5 leading-snug line-clamp-2 sm:line-clamp-1">
+                    {perk.subtitle}
+                  </p>
                 </div>
               </div>
             );
@@ -409,13 +411,13 @@ export default function EventsPage() {
         {/* 3. Asymmetric Bento Featured & Trending Section */}
         {leadFeatured && (
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 border border-rose-200/80">
-                  <Flame className="h-4 w-4 text-rose-600" />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 border border-rose-200/80 shadow-2xs">
+                  <Flame className="h-4.5 w-4.5 text-rose-600" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+                  <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
                     Featured &amp; Trending
                   </h2>
                   <p className="text-xs text-slate-500">
@@ -423,9 +425,13 @@ export default function EventsPage() {
                   </p>
                 </div>
               </div>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/85 border border-stone-200/80 text-slate-600 shadow-2xs">
+                <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                Curated Selection
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
               {/* Large Editorial Lead Card */}
               {(() => {
                 const isSoldOut =
@@ -433,16 +439,16 @@ export default function EventsPage() {
                 return (
                   <div
                     className={`${
-                      secondaryFeatured.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'
-                    } group relative overflow-hidden rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 grid grid-cols-1 md:grid-cols-12`}
+                      secondaryFeatured.length > 0 ? 'lg:col-span-7 xl:col-span-8' : 'lg:col-span-12'
+                    } group relative overflow-hidden rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300/90 hover:shadow-md transition-all duration-200 grid grid-cols-1 md:grid-cols-12`}
                   >
-                    <div className="relative md:col-span-6 h-48 sm:h-56 md:h-auto md:min-h-[240px] overflow-hidden">
+                    <div className="relative md:col-span-6 h-52 sm:h-60 md:h-auto md:min-h-[260px] overflow-hidden">
                       <img
                         src={leadFeatured.image}
                         alt={leadFeatured.name}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-slate-900/15 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/20 to-transparent" />
                       <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border backdrop-blur-md ${
@@ -451,41 +457,55 @@ export default function EventsPage() {
                         >
                           {leadFeatured.category}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/95 text-rose-600 border border-rose-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/95 text-rose-600 border border-rose-200 shadow-xs">
                           <Flame className="h-3 w-3" />
                           {leadFeatured.status}
                         </span>
                       </div>
+
+                      <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/65 text-white border border-white/20 backdrop-blur-md">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isSoldOut ? 'bg-rose-400' : 'bg-emerald-400'
+                            }`}
+                          />
+                          {isSoldOut
+                            ? 'Sold Out'
+                            : `${leadFeatured.availableSeats} seats remaining`}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="md:col-span-6 p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
+                    <div className="md:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-5">
                       <div className="space-y-3">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-teal-50 text-teal-700 border border-teal-200/80">
+                          <Crown className="h-3 w-3 text-teal-600" />
                           Editor&apos;s Premiere Pick
                         </span>
-                        <h3 className="text-xl font-bold tracking-tight text-slate-900 leading-snug">
+                        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">
                           {leadFeatured.name}
                         </h3>
                         {leadFeatured.description && (
-                          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                          <p className="text-xs sm:text-[13px] text-slate-500 line-clamp-2 leading-relaxed">
                             {leadFeatured.description}
                           </p>
                         )}
-                        <div className="space-y-1.5 pt-1 text-xs text-slate-600">
+                        <div className="space-y-2 pt-1 text-xs text-slate-600">
                           <p className="flex items-center gap-2">
                             <Calendar className="h-3.5 w-3.5 text-teal-600 shrink-0" />
                             <span>
                               {leadFeatured.date} · {leadFeatured.time}
                             </span>
                           </p>
-                          <p className="flex items-center gap-2 truncate">
+                          <p className="flex items-center gap-2 min-w-0">
                             <MapPin className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
                             <span className="truncate">{leadFeatured.venue}</span>
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-100">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-200/70">
                         <div>
                           <span className="text-2xl font-bold tracking-tight text-slate-900">
                             ${leadFeatured.price}
@@ -496,7 +516,7 @@ export default function EventsPage() {
                           type="button"
                           disabled={isSoldOut}
                           onClick={() => setSelectedEvent(leadFeatured)}
-                          className="inline-flex items-center gap-1.5 gradient-primary text-white hover:opacity-95 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-400 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] gradient-primary text-white hover:opacity-95 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-400 px-5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
                         >
                           {isSoldOut ? 'Sold Out' : 'Book Now'}
                           {!isSoldOut && <ArrowUpRight className="h-3.5 w-3.5" />}
@@ -509,25 +529,26 @@ export default function EventsPage() {
 
               {/* Secondary Sleek Spotlight Cards */}
               {secondaryFeatured.length > 0 && (
-                <div className="lg:col-span-1 flex flex-col gap-4">
+                <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
                   {secondaryFeatured.map((ev) => {
                     const isSoldOut = ev.availableSeats === 0 || ev.status === 'Sold Out';
                     return (
                       <div
                         key={ev.id}
-                        className="group flex-1 rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300 transition-all duration-200 p-3.5 sm:p-4 flex gap-3 sm:gap-3.5 items-center"
+                        className="group flex-1 rounded-2xl bg-white/95 border border-stone-200/80 shadow-sm hover:border-teal-300/90 hover:shadow-md transition-all duration-200 p-3.5 sm:p-4 flex gap-3.5 items-stretch"
                       >
-                        <div className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-xl">
+                        <div className="relative w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl border border-stone-200/60">
                           <img
                             src={ev.image}
                             alt={ev.name}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
                         </div>
 
-                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
-                          <div>
-                            <div className="flex items-center justify-between gap-2 mb-1">
+                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2.5">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2">
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                                   CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Other
@@ -536,24 +557,33 @@ export default function EventsPage() {
                                 {ev.category}
                               </span>
                             </div>
-                            <h3 className="text-sm font-semibold tracking-tight text-slate-900 line-clamp-1">
+                            <h3 className="text-sm sm:text-[15px] font-semibold tracking-tight text-slate-900 line-clamp-1">
                               {ev.name}
                             </h3>
-                            <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 truncate">
-                              <Calendar className="h-3 w-3 text-teal-600 shrink-0" />
-                              <span className="truncate">{ev.date}</span>
-                            </p>
+                            <div className="space-y-0.5 text-xs text-slate-500">
+                              <p className="flex items-center gap-1.5 truncate">
+                                <Calendar className="h-3 w-3 text-teal-600 shrink-0" />
+                                <span className="truncate">{ev.date}</span>
+                              </p>
+                              <p className="flex items-center gap-1.5 truncate">
+                                <MapPin className="h-3 w-3 text-indigo-500 shrink-0" />
+                                <span className="truncate">{ev.venue}</span>
+                              </p>
+                            </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <span className="text-sm font-bold tracking-tight text-slate-900">
-                              ${ev.price}
-                            </span>
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+                            <div>
+                              <span className="text-base font-bold tracking-tight text-slate-900">
+                                ${ev.price}
+                              </span>
+                              <span className="text-[11px] text-slate-400 ml-1">/ pass</span>
+                            </div>
                             <button
                               type="button"
                               disabled={isSoldOut}
                               onClick={() => setSelectedEvent(ev)}
-                              className="inline-flex items-center gap-1 gradient-primary text-white hover:opacity-95 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-400 px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
+                              className="inline-flex items-center gap-1 gradient-primary text-white hover:opacity-95 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-400 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed shrink-0"
                             >
                               {isSoldOut ? 'Sold Out' : 'Book'}
                               {!isSoldOut && <ArrowUpRight className="h-3 w-3" />}
@@ -571,7 +601,7 @@ export default function EventsPage() {
 
         {/* 4. Refined Category Pills & Filter Dock */}
         <section ref={resultsRef} className="space-y-4">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="bg-white/75 backdrop-blur-md border border-stone-200/80 rounded-2xl p-2 shadow-sm flex flex-wrap items-center gap-1.5 sm:gap-2">
             {CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -579,10 +609,10 @@ export default function EventsPage() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     active
-                      ? 'gradient-primary text-white border-transparent shadow-sm'
-                      : 'bg-white/90 border-stone-200/80 text-slate-600 hover:bg-white hover:border-stone-300 hover:text-slate-900'
+                      ? 'gradient-primary text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-stone-100/80 hover:text-slate-900'
                   }`}
                 >
                   {category}
