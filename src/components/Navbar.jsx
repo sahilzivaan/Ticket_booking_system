@@ -67,14 +67,14 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/80">
+    <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 rounded-lg"
+          className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 rounded-lg"
         >
-          <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center border border-white/15 shadow-sm group-hover:scale-105 transition-transform duration-200">
+          <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center border border-teal-600/10 shadow-sm group-hover:scale-105 transition-transform duration-200">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <span className="text-lg font-bold tracking-tight gradient-text">
@@ -92,13 +92,13 @@ export default function Navbar() {
                 to={to}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                   active
-                    ? 'bg-zinc-900 text-zinc-100 border border-zinc-800'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/60 border border-transparent'
+                    ? 'bg-teal-50/80 text-teal-700 border border-teal-200/80'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 ${
-                    active ? 'text-violet-400' : 'text-zinc-500'
+                    active ? 'text-teal-600' : 'text-slate-400'
                   }`}
                 />
                 {label}
@@ -116,16 +116,16 @@ export default function Navbar() {
                 onClick={() => setProfileOpen((prev) => !prev)}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-zinc-900/70 hover:bg-zinc-800/80 border border-zinc-800/80 hover:border-zinc-700 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60"
+                className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 shadow-sm"
               >
                 <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center text-xs font-semibold text-white">
                   {user.initials || 'PS'}
                 </div>
-                <span className="text-sm font-medium text-zinc-200 max-w-[130px] truncate">
+                <span className="text-sm font-medium text-slate-800 max-w-[130px] truncate">
                   {user.name}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
                     profileOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -134,18 +134,18 @@ export default function Navbar() {
               {profileOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-64 rounded-xl bg-zinc-900/95 backdrop-blur-md border border-zinc-800 shadow-sm overflow-hidden"
+                  className="absolute right-0 mt-2 w-64 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm overflow-hidden"
                 >
-                  <div className="px-4 py-3 border-b border-zinc-800/80 bg-zinc-950/40">
+                  <div className="px-4 py-3 border-b border-slate-200/80 bg-slate-50">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center text-xs font-bold text-white shrink-0">
                         {user.initials || 'PS'}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-zinc-100 truncate">
+                        <p className="text-sm font-semibold text-slate-900 truncate">
                           {user.name}
                         </p>
-                        <p className="text-xs text-zinc-400 truncate">
+                        <p className="text-xs text-slate-500 truncate">
                           {user.email}
                         </p>
                       </div>
@@ -156,27 +156,27 @@ export default function Navbar() {
                     <Link
                       to="/my-bookings"
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800/70 transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
                     >
-                      <Ticket className="w-4 h-4 text-violet-400" />
+                      <Ticket className="w-4 h-4 text-teal-600" />
                       My Bookings
                     </Link>
                     <Link
                       to="/admin/events"
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800/70 transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
                     >
-                      <ShieldCheck className="w-4 h-4 text-indigo-400" />
+                      <ShieldCheck className="w-4 h-4 text-sky-600" />
                       Admin Dashboard
                     </Link>
                   </div>
 
-                  <div className="p-1.5 border-t border-zinc-800/80">
+                  <div className="p-1.5 border-t border-slate-200/80">
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
                       Logout
@@ -189,13 +189,13 @@ export default function Navbar() {
             <div className="flex items-center gap-2.5">
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-zinc-100 bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800 transition-all duration-200"
+                className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 transition-all duration-200"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium text-white gradient-primary hover:opacity-95 border border-white/10 transition-all duration-200 active:scale-[0.98]"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium text-white gradient-primary hover:opacity-95 border border-transparent transition-all duration-200 shadow-sm active:scale-[0.98]"
               >
                 Get Started
               </Link>
@@ -209,7 +209,7 @@ export default function Navbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
-          className="md:hidden p-2 rounded-lg bg-zinc-900/70 border border-zinc-800 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+          className="md:hidden p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -217,7 +217,7 @@ export default function Navbar() {
 
       {/* Mobile Dropdown Panel */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-zinc-800/80 bg-zinc-950/95 backdrop-blur-md">
+        <div className="md:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-md">
           <div className="px-4 py-4 space-y-3">
             <nav className="space-y-1" aria-label="Mobile navigation">
               {NAV_LINKS.map(({ label, to, icon: Icon }) => {
@@ -228,13 +228,13 @@ export default function Navbar() {
                     to={to}
                     className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                       active
-                        ? 'bg-zinc-900 text-zinc-100 border border-zinc-800'
-                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/60'
+                        ? 'bg-teal-50/80 text-teal-700 border border-teal-200/80'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 ${
-                        active ? 'text-violet-400' : 'text-zinc-500'
+                        active ? 'text-teal-600' : 'text-slate-400'
                       }`}
                     />
                     {label}
@@ -243,7 +243,7 @@ export default function Navbar() {
               })}
             </nav>
 
-            <div className="pt-3 border-t border-zinc-800/80">
+            <div className="pt-3 border-t border-slate-200/80">
               {user ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 px-2">
@@ -251,10 +251,10 @@ export default function Navbar() {
                       {user.initials || <User className="w-4 h-4" />}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-zinc-100 truncate">
+                      <p className="text-sm font-semibold text-slate-900 truncate">
                         {user.name}
                       </p>
-                      <p className="text-xs text-zinc-400 truncate">
+                      <p className="text-xs text-slate-500 truncate">
                         {user.email}
                       </p>
                     </div>
@@ -262,7 +262,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-rose-300 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/20 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100/80 border border-rose-200 transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
                     Logout
@@ -272,13 +272,13 @@ export default function Navbar() {
                 <div className="grid grid-cols-2 gap-2.5">
                   <Link
                     to="/login"
-                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 transition-colors"
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-white gradient-primary border border-white/10 transition-all"
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-white gradient-primary border border-transparent shadow-sm transition-all"
                   >
                     Get Started
                   </Link>

@@ -141,7 +141,7 @@ export default function SearchableSelect({
       {label && (
         <label
           id={labelId}
-          className="block text-xs font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+          className="block text-xs font-medium uppercase tracking-wider text-slate-600 mb-1.5"
         >
           {label}
         </label>
@@ -157,31 +157,31 @@ export default function SearchableSelect({
         aria-controls={listboxId}
         aria-activedescendant={activeOptionId}
         onClick={() => (isOpen ? setIsOpen(false) : openDropdown())}
-        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm rounded-lg bg-zinc-900/90 border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 ${
+        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm rounded-lg bg-white border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 ${
           isOpen
-            ? 'border-violet-500/70 text-zinc-100'
-            : 'border-zinc-800 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-900'
+            ? 'border-teal-500 text-slate-900'
+            : 'border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-50'
         }`}
       >
         <span
           className={`truncate ${
-            selectedOption ? 'text-zinc-100 font-medium' : 'text-zinc-500'
+            selectedOption ? 'text-slate-900 font-medium' : 'text-slate-400'
           }`}
         >
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-violet-400' : ''
+          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-teal-600' : ''
           }`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1.5 w-full rounded-xl bg-zinc-900/95 backdrop-blur-md border border-zinc-800 shadow-sm overflow-hidden">
-          <div className="p-2 border-b border-zinc-800/80 bg-zinc-950/50">
+        <div className="absolute z-50 mt-1.5 w-full rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm overflow-hidden">
+          <div className="p-2 border-b border-slate-200/80 bg-slate-50">
             <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -192,7 +192,7 @@ export default function SearchableSelect({
                 }}
                 placeholder="Search options..."
                 aria-label="Filter options"
-                className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-500/70 transition-colors"
+                className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition-colors"
               />
               {query && (
                 <button
@@ -203,7 +203,7 @@ export default function SearchableSelect({
                     searchInputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className="absolute right-2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                  className="absolute right-2 text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -219,7 +219,7 @@ export default function SearchableSelect({
             className="max-h-56 overflow-y-auto py-1"
           >
             {filteredOptions.length === 0 ? (
-              <li className="px-3.5 py-3 text-xs text-zinc-500 text-center">
+              <li className="px-3.5 py-3 text-xs text-slate-500 text-center">
                 No matching options
               </li>
             ) : (
@@ -240,15 +240,15 @@ export default function SearchableSelect({
                     }}
                     className={`flex items-center justify-between gap-2 px-3.5 py-2 text-sm cursor-pointer transition-colors ${
                       isHighlighted
-                        ? 'bg-violet-500/15 text-zinc-100'
+                        ? 'bg-teal-50 text-teal-900'
                         : isSelected
-                        ? 'bg-zinc-800/60 text-violet-300'
-                        : 'text-zinc-300 hover:bg-zinc-800/40'
+                        ? 'bg-slate-50 text-teal-700 font-medium'
+                        : 'text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <span className="truncate">{opt.label}</span>
                     {isSelected && (
-                      <Check className="w-4 h-4 text-violet-400 shrink-0" />
+                      <Check className="w-4 h-4 text-teal-600 shrink-0" />
                     )}
                   </li>
                 );

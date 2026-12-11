@@ -4,18 +4,18 @@ import { useApp } from '../context/AppContext';
 
 const TOAST_STYLES = {
   success: {
-    container: 'border-emerald-500/30 bg-zinc-900/95',
-    iconClass: 'text-emerald-400',
+    container: 'border-teal-200 bg-white/95',
+    iconClass: 'text-teal-600',
     Icon: CheckCircle2,
   },
   error: {
-    container: 'border-rose-500/30 bg-zinc-900/95',
-    iconClass: 'text-rose-400',
+    container: 'border-rose-200 bg-white/95',
+    iconClass: 'text-rose-600',
     Icon: AlertCircle,
   },
   info: {
-    container: 'border-indigo-500/30 bg-zinc-900/95',
-    iconClass: 'text-indigo-400',
+    container: 'border-sky-200 bg-white/95',
+    iconClass: 'text-sky-600',
     Icon: Info,
   },
 };
@@ -42,14 +42,14 @@ export default function ToastContainer() {
             className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl backdrop-blur-md border shadow-sm transition-all duration-200 ${config.container}`}
           >
             <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${config.iconClass}`} />
-            <p className="text-sm text-zinc-100 flex-1 leading-snug">
+            <p className="text-sm text-slate-800 flex-1 leading-snug">
               {toast.message}
             </p>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="text-zinc-500 hover:text-zinc-200 transition-colors shrink-0"
+              className="text-slate-400 hover:text-slate-700 transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

@@ -10,13 +10,13 @@ export const CATEGORIES = [
 ];
 
 export const CATEGORY_STYLES = {
-  Music: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  Technology: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  Business: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  Sports: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  Entertainment: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  Workshops: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  Other: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
+  Music: 'bg-teal-50 text-teal-700 border-teal-200',
+  Technology: 'bg-sky-50 text-sky-700 border-sky-200',
+  Business: 'bg-blue-50 text-blue-700 border-blue-200',
+  Sports: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Entertainment: 'bg-rose-50 text-rose-700 border-rose-200',
+  Workshops: 'bg-amber-50 text-amber-700 border-amber-200',
+  Other: 'bg-slate-100 text-slate-700 border-slate-200',
 };
 
 export const INITIAL_EVENTS = [
