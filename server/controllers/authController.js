@@ -1,5 +1,5 @@
-import { User } from '../../database/models/index.js';
-import { computeInitials, hashPassword, signToken, verifyPassword } from '../utils/auth.js';
+import { RevokedToken, User } from '../../database/models/index.js';
+import { computeInitials, hashPassword, hashToken, signToken, verifyPassword } from '../utils/auth.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -184,4 +184,35 @@ export function me(req, res) {
   return res.status(200).json({
     user: sanitizeUser(req.user),
   });
+}
+
+/**
+ * POST /api/auth/logout
+ * Revokes the current Bearer JWT so it can no longer be used for authenticated requests.
+ */
+export async function logout(req, res, next) {
+  try {
+    const token = req.authToken;
+    if (!token) {
+      return res.status(401).json({ message: 'Authentication token is required.' });
+    }
+
+    const tokenHash = hashToken(token);
+    const expSeconds = typeof req.auth?.exp === 'number' ? req.auth.exp : null;
+    const expiresAt = expSeconds
+      ? new Date(expSeconds * 1000)
+      : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await RevokedToken.updateOne(
+      { tokenHash },
+      { $setOnInsert: { tokenHash, expiresAt } },
+      { upsert: true }
+    );
+
+    return res.status(200).json({
+      message: 'Signed out successfully.',
+    });
+  } catch (error) {
+    return next(error);
+  }
 }

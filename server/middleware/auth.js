@@ -1,5 +1,5 @@
-import { User } from '../../database/models/index.js';
-import { verifyToken } from '../utils/auth.js';
+import { RevokedToken, User } from '../../database/models/index.js';
+import { hashToken, verifyToken } from '../utils/auth.js';
 
 /**
  * Express middleware that validates a Bearer JWT from the Authorization header
@@ -19,6 +19,11 @@ export async function requireAuth(req, res, next) {
       return res.status(401).json({ message: 'Invalid or expired authentication token.' });
     }
 
+    const isRevoked = await RevokedToken.exists({ tokenHash: hashToken(token) });
+    if (isRevoked) {
+      return res.status(401).json({ message: 'Session has been signed out. Please sign in again.' });
+    }
+
     const user = await User.findById(payload.sub).select('-passwordHash');
     if (!user) {
       return res.status(401).json({ message: 'Authenticated user no longer exists.' });
@@ -26,6 +31,7 @@ export async function requireAuth(req, res, next) {
 
     req.user = user;
     req.auth = payload;
+    req.authToken = token;
     return next();
   } catch (error) {
     return next(error);
@@ -50,10 +56,16 @@ export async function optionalAuth(req, _res, next) {
       return next();
     }
 
+    const isRevoked = await RevokedToken.exists({ tokenHash: hashToken(token) });
+    if (isRevoked) {
+      return next();
+    }
+
     const user = await User.findById(payload.sub).select('-passwordHash');
     if (user) {
       req.user = user;
       req.auth = payload;
+      req.authToken = token;
     }
     return next();
   } catch {

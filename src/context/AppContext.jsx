@@ -294,11 +294,26 @@ export function AppProvider({ children }) {
     [fetchMyBookings, showToast]
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    const token = localStorage.getItem('pulsestage_token');
     localStorage.removeItem('pulsestage_token');
     setUser(null);
     setBookings([]);
     setBookingsError(null);
+
+    if (token) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      } catch {
+        // Local session is already cleared; ignore network errors on logout.
+      }
+    }
+
     showToast('You have been signed out.', 'info');
   }, [showToast]);
 

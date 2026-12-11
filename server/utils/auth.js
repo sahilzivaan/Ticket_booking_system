@@ -104,6 +104,16 @@ export function verifyToken(token) {
 }
 
 /**
+ * Computes a deterministic SHA-256 hex digest for a raw JWT string.
+ * Used to store and look up revoked tokens without keeping raw JWTs in the database.
+ * @param {string} token
+ * @returns {string}
+ */
+export function hashToken(token) {
+  return crypto.createHash('sha256').update(String(token || '')).digest('hex');
+}
+
+/**
  * Builds up to 2 uppercase initials from a user's display name.
  * @param {string} name
  * @returns {string}
