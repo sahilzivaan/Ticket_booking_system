@@ -28,6 +28,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, CATEGORY_STYLES } from '../data/mockData';
 import SearchableSelect from '../components/SearchableSelect';
+import { showConfirmDialog } from '../utils/swal';
 
 const EVENT_CATEGORIES = CATEGORIES.filter((c) => c !== 'All');
 const EVENT_STATUSES = ['Trending', 'Upcoming', 'Sold Out'];
@@ -1009,7 +1010,18 @@ export default function AdminEventsPage() {
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => setDeleteTarget(ev)}
+                                    onClick={async () => {
+                                      const confirmed = await showConfirmDialog({
+                                        title: 'Delete this event?',
+                                        text: `"${ev.name}" (${ev.code}) will be permanently removed from the catalog.`,
+                                        confirmButtonText: 'Yes, Delete Event',
+                                        cancelButtonText: 'Cancel',
+                                        danger: true,
+                                      });
+                                      if (confirmed) {
+                                        deleteEvent(ev.id);
+                                      }
+                                    }}
                                     title="Delete Event"
                                     aria-label={`Delete ${ev.name}`}
                                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer"

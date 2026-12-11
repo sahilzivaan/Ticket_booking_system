@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { INITIAL_EVENTS, INITIAL_BOOKINGS } from '../data/mockData';
+import { showSwalToast } from '../utils/swal';
 
 const AppContext = createContext(null);
 
@@ -17,11 +18,7 @@ export function AppProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
   const showToast = useCallback((message, type = 'success') => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3600);
+    showSwalToast(message, type);
   }, []);
 
   const dismissToast = useCallback((id) => {

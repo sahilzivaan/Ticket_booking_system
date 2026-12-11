@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { showSuccessAlert } from '../utils/swal';
 
 export default function BookingModal({ event, isOpen, onClose }) {
   const { bookEvent } = useApp();
@@ -47,11 +48,30 @@ export default function BookingModal({ event, isOpen, onClose }) {
     setTicketCount((prev) => Math.min(maxSeats, prev + 1));
   };
 
+  const escapeHtml = (str) =>
+    String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
   const handleConfirm = () => {
     if (isSoldOut) return;
     const success = bookEvent(event.id, ticketCount);
     if (success) {
       onClose?.();
+      showSuccessAlert({
+        title: 'Booking Confirmed!',
+        html: `
+          <div style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:8px;">
+            <p style="font-weight:600;color:#0f172a;margin:0 0 4px 0;">${escapeHtml(event.name)}</p>
+            <p style="font-size:12px;color:#64748b;margin:0;">
+              ${ticketCount} Ticket${ticketCount > 1 ? 's' : ''} · <strong>$${totalAmount.toLocaleString()}</strong> total · ${escapeHtml(event.date)}
+            </p>
+          </div>
+        `,
+        confirmButtonText: 'Awesome!',
+      });
     }
   };
 

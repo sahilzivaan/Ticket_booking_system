@@ -22,6 +22,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useApp } from '../context/AppContext';
 import { CATEGORY_STYLES } from '../data/mockData';
+import { showConfirmDialog } from '../utils/swal';
 
 const FILTER_TABS = ['All', 'Confirmed', 'Cancelled'];
 
@@ -383,8 +384,19 @@ export default function MyBookingsPage() {
                         {isConfirmed && (
                           <button
                             type="button"
-                            onClick={() => cancelBooking(booking.id)}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 transition-all hover:bg-rose-100 active:scale-[0.98]"
+                            onClick={async () => {
+                              const confirmed = await showConfirmDialog({
+                                title: 'Cancel this booking?',
+                                text: `Are you sure you want to cancel ${booking.tickets} ticket(s) for "${booking.eventName}"?`,
+                                confirmButtonText: 'Yes, Cancel Booking',
+                                cancelButtonText: 'Keep Ticket',
+                                danger: true,
+                              });
+                              if (confirmed) {
+                                cancelBooking(booking.id);
+                              }
+                            }}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 transition-all hover:bg-rose-100 active:scale-[0.98] cursor-pointer"
                           >
                             <Ban className="h-4 w-4" />
                             Cancel Booking

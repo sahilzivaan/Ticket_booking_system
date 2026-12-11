@@ -74,3 +74,29 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Luxury SweetAlert2 theme overrides */
+.swal2-container {
+  backdrop-filter: blur(4px);
+}
+
+.swal-luxury-popup {
+  border-radius: 1.25rem !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  padding: 1.75rem !important;
+  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.08) !important;
+}
+
+.swal-luxury-toast {
+  border-radius: 0.875rem !important;
+  border: 1px solid rgba(231, 229, 228, 0.95) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08) !important;
+}
+
+.swal2-timer-progress-bar {
+  background: linear-gradient(90deg, #0d9488, #0284c7, #f97316) !important;
+}

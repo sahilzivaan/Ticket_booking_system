@@ -1,7 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
-import ToastContainer from './components/ToastContainer';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import EventsPage from './pages/EventsPage';
@@ -22,7 +21,6 @@ export default function App() {
             <Route path="/admin/events" element={<AdminEventsPage />} />
             <Route path="*" element={<Navigate to="/events" replace />} />
           </Routes>
-          <ToastContainer />
         </div>
       </BrowserRouter>
     </AppProvider>
