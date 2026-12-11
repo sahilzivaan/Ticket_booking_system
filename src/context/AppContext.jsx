@@ -26,13 +26,14 @@ async function requestUpcomingEvents() {
   return Array.isArray(data.events) ? data.events : [];
 }
 
-async function requestMyBookings(token, status) {
+async function requestMyBookings(token, status, isAdmin = false) {
   const params = new URLSearchParams();
   if (status && status !== 'All') {
     params.set('status', status);
   }
   const query = params.toString();
-  const url = query ? `/api/bookings/me?${query}` : '/api/bookings/me';
+  const baseUrl = isAdmin ? '/api/bookings' : '/api/bookings/me';
+  const url = query ? `${baseUrl}?${query}` : baseUrl;
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -122,31 +123,37 @@ export function AppProvider({ children }) {
     };
   }, []);
 
-  const fetchMyBookings = useCallback(async (status) => {
-    const token = localStorage.getItem('pulsestage_token');
-    if (!token) {
-      setBookingsError(null);
-      return [];
-    }
-
-    setBookingsLoading(true);
-    setBookingsError(null);
-    try {
-      const loadedBookings = await requestMyBookings(token, status);
-      setBookings(loadedBookings);
-      return loadedBookings;
-    } catch (error) {
-      if (error?.status === 401) {
-        localStorage.removeItem('pulsestage_token');
-        setUser(null);
-        setBookings([]);
+  const fetchMyBookings = useCallback(
+    async (status, isAdminOverride) => {
+      const token = localStorage.getItem('pulsestage_token');
+      if (!token) {
+        setBookingsError(null);
+        return [];
       }
-      setBookingsError(error?.message || 'Unable to load your bookings.');
-      return [];
-    } finally {
-      setBookingsLoading(false);
-    }
-  }, []);
+
+      const isAdmin =
+        typeof isAdminOverride === 'boolean' ? isAdminOverride : user?.role === 'admin';
+
+      setBookingsLoading(true);
+      setBookingsError(null);
+      try {
+        const loadedBookings = await requestMyBookings(token, status, isAdmin);
+        setBookings(loadedBookings);
+        return loadedBookings;
+      } catch (error) {
+        if (error?.status === 401) {
+          localStorage.removeItem('pulsestage_token');
+          setUser(null);
+          setBookings([]);
+        }
+        setBookingsError(error?.message || 'Unable to load your bookings.');
+        return [];
+      } finally {
+        setBookingsLoading(false);
+      }
+    },
+    [user?.role]
+  );
 
   useEffect(() => {
     const token = localStorage.getItem('pulsestage_token');
@@ -170,7 +177,7 @@ export function AppProvider({ children }) {
       .then((data) => {
         if (!cancelled && data?.user) {
           setUser(data.user);
-          fetchMyBookings();
+          fetchMyBookings(undefined, data.user.role === 'admin');
         }
       })
       .catch(() => {
@@ -248,7 +255,7 @@ export function AppProvider({ children }) {
         }
 
         setUser(data.user);
-        fetchMyBookings();
+        fetchMyBookings(undefined, data.user?.role === 'admin');
         showToast(`Welcome back, ${data.user?.name || 'User'}!`, 'success');
         return { ok: true, user: data.user };
       } catch {
@@ -282,7 +289,7 @@ export function AppProvider({ children }) {
         }
 
         setUser(data.user);
-        fetchMyBookings();
+        fetchMyBookings(undefined, data.user?.role === 'admin');
         showToast(`Account created! Welcome to PulseStage, ${data.user.name}.`, 'success');
         return { ok: true, user: data.user };
       } catch {

@@ -18,6 +18,7 @@ import {
   Headphones,
   AlertCircle,
   RefreshCw,
+  ChevronDown,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -83,6 +84,7 @@ export default function EventsPage() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [maxPrice, setMaxPrice] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [apiSearchResults, setApiSearchResults] = useState(null);
 
@@ -646,10 +648,24 @@ export default function EventsPage() {
                     Clear Filters
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen((prev) => !prev)}
+                  aria-expanded={filtersOpen}
+                  className="sm:hidden inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200/80 border border-stone-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
+                >
+                  {filtersOpen ? 'Hide Filters' : 'Filters'}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      filtersOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4">
+            <div className={`${filtersOpen ? 'block' : 'hidden'} sm:block space-y-4 sm:space-y-5`}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4">
               {/* Event Name Search */}
               <div className="sm:col-span-2 lg:col-span-2 space-y-1.5 min-w-0">
                 <label className="block text-xs font-medium text-slate-700">
@@ -743,6 +759,7 @@ export default function EventsPage() {
                   Tip: Use the venue or category search dropdowns for instant filtering.
                 </p>
               )}
+              </div>
             </div>
           </div>
         </section>

@@ -91,6 +91,46 @@ export async function getMyBookings(req, res, next) {
 }
 
 /**
+ * GET /api/bookings
+ * Returns all customer bookings across all users (admin only).
+ */
+export async function getAllBookings(req, res, next) {
+  try {
+    const status = typeof req.query.status === 'string' ? req.query.status.trim() : undefined;
+
+    if (status !== undefined && status !== '' && !VALID_BOOKING_STATUSES.includes(status)) {
+      return res.status(400).json({
+        message: 'Invalid booking status filter. Expected Confirmed or Cancelled.',
+        errors: { status: 'Must be Confirmed or Cancelled.' },
+      });
+    }
+
+    const queryFilter = status && VALID_BOOKING_STATUSES.includes(status) ? { status } : {};
+
+    const bookingDocs = await Booking.find(queryFilter)
+      .sort({ bookedAt: -1, createdAt: -1 })
+      .lean();
+
+    const bookings = bookingDocs.map(sanitizeBooking);
+    const confirmed = bookings.filter((b) => b.status === 'Confirmed');
+    const cancelled = bookings.filter((b) => b.status === 'Cancelled');
+
+    return res.json({
+      bookings,
+      stats: {
+        total: bookings.length,
+        confirmed: confirmed.length,
+        cancelled: cancelled.length,
+        totalTickets: confirmed.reduce((sum, b) => sum + (b.tickets || 0), 0),
+        totalSpent: confirmed.reduce((sum, b) => sum + (b.totalAmount || 0), 0),
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
  * Checks whether the given Booking document was made by the authenticated user.
  * @param {object} bookingDoc
  * @param {object} user

@@ -628,8 +628,8 @@ export default function AdminEventsPage() {
   return (
     <div className="min-h-screen bg-luxury-canvas text-slate-900 lg:flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 gradient-luxury-footer border-r border-white/15 lg:block">
-        <div className="sticky top-0 h-screen">{SidebarContent}</div>
+      <aside className="hidden w-64 shrink-0 gradient-luxury-footer border-r border-white/15 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:flex-col">
+        <div className="h-full overflow-y-auto">{SidebarContent}</div>
       </aside>
 
       {/* Mobile Drawer */}
@@ -657,7 +657,7 @@ export default function AdminEventsPage() {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 lg:pl-64">
         {/* Mobile Top Bar */}
         <header className="flex items-center justify-between border-b border-stone-200/80 bg-white/90 backdrop-blur-md px-4 py-3.5 shadow-sm lg:hidden">
           <div className="flex items-center gap-2.5 min-w-0">

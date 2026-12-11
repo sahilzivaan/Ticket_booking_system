@@ -278,71 +278,71 @@ export default function MyBookingsPage() {
         ) : (
           <>
             {/* 4 Booking Statistics Bento Cards */}
-            <section className="mb-6 sm:mb-8 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+            <section className="mb-6 sm:mb-8 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-3.5 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-slate-500">
                     Total Bookings
                   </span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
-                    <Ticket className="h-5 w-5" />
+                  <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-600">
+                    <Ticket className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
                 </div>
-                <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+                <p className="mt-2.5 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   {stats.total}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                   All reservations on your account
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-3.5 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-slate-500">
                     Confirmed
                   </span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
-                    <CheckCircle2 className="h-5 w-5" />
+                  <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                    <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
                 </div>
-                <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+                <p className="mt-2.5 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   {stats.confirmed}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                   {stats.activeTickets} active {stats.activeTickets === 1 ? 'pass' : 'passes'} ready
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-3.5 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-slate-500">
                     Cancelled
                   </span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600">
-                    <XCircle className="h-5 w-5" />
+                  <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600">
+                    <XCircle className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
                 </div>
-                <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+                <p className="mt-2.5 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   {stats.cancelled}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                   Released reservations &amp; refunds
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-4 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-stone-200/80 bg-white/95 p-3.5 sm:p-6 shadow-sm transition-all duration-200 hover:border-stone-300">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-slate-500">
                     Total Spend
                   </span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600">
-                    <Wallet className="h-5 w-5" />
+                  <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600">
+                    <Wallet className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
                 </div>
-                <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+                <p className="mt-2.5 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   ${stats.totalSpent.toLocaleString()}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 line-clamp-1">
                   Across confirmed reservations
                 </p>
               </div>
