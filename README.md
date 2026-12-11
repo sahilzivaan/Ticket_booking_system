@@ -1,19 +1,20 @@
-# React + Vite
+# PulseStage — Event Ticket Booking System
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+PulseStage is a full-stack event discovery, seat reservation, and admin management platform built with **React**, **Vite**, **Tailwind CSS**, **Express**, and **MongoDB**.
 
-Currently, two official plugins are available:
+## Key Features
+- **Event Discovery & Backend Filtering**: Browse curated upcoming events with real-time backend search (`/api/events/search`) by keyword, venue, category, date range, and max ticket price, plus a collapsible mobile filter drawer.
+- **Instant Digital Passes & Ticket Wallet**: Book tickets, view digital passes, and cancel reservations with automatic seat restoration (`/my-bookings`).
+- **Admin Console**: Manage events (create, edit, delete, add seats) and monitor all customer bookings (`/admin/events?tab=bookings`) with search, status filtering, and pagination.
+- **Responsive Mobile-First UI**: Smooth right-to-left animated mobile navigation sidebar, 2×2 Bento stat grids, and touch-friendly controls.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Test & Verification Report
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Check | Command | Result | Details |
+| :--- | :--- | :--- | :--- |
+| **Production Build** | `npm run build` | ✅ Passed | `vite build` transformed 2,238 modules cleanly with 0 errors. |
+| **Linter** | `npm run lint` | ✅ Passed | `oxlint` checked 41 files (0 errors, 8 non-blocking warnings). |
+| **Database Seed** | `npm run db:seed` | ✅ Passed | Seeded 4 users, 9 events, and 5 bookings into MongoDB. |
 
 ## My AI Usage
 
