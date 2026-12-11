@@ -49,20 +49,34 @@ export function AppProvider({ children }) {
   );
 
   const register = useCallback(
-    (name, email) => {
-      const initials = name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
-      setUser({
-        name,
-        email,
-        role: 'Event Explorer',
-        initials: initials || 'PS',
-      });
-      showToast(`Account created! Welcome to PulseStage, ${name}.`, 'success');
+    async (name, email, password) => {
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const message = data.message || 'Registration failed. Please try again.';
+          showToast(message, 'error');
+          return { ok: false, message, errors: data.errors || {} };
+        }
+
+        if (data.token) {
+          localStorage.setItem('pulsestage_token', data.token);
+        }
+
+        setUser(data.user);
+        showToast(`Account created! Welcome to PulseStage, ${data.user.name}.`, 'success');
+        return { ok: true, user: data.user };
+      } catch {
+        const message = 'Unable to reach the server. Please try again.';
+        showToast(message, 'error');
+        return { ok: false, message, errors: {} };
+      }
     },
     [showToast]
   );

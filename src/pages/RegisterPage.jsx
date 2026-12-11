@@ -22,6 +22,7 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
   const passwordsMatch =
@@ -51,11 +52,28 @@ export default function RegisterPage() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
-    register(fullName.trim(), email.trim());
-    navigate('/events');
+    if (!validate() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const result = await register(fullName.trim(), email.trim(), password);
+      if (!result?.ok) {
+        if (result?.errors && Object.keys(result.errors).length > 0) {
+          setErrors((prev) => ({
+            ...prev,
+            ...(result.errors.name ? { fullName: result.errors.name } : {}),
+            ...(result.errors.email ? { email: result.errors.email } : {}),
+            ...(result.errors.password ? { password: result.errors.password } : {}),
+          }));
+        }
+        return;
+      }
+      navigate('/events');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -271,9 +289,10 @@ export default function RegisterPage() {
             {/* Submit */}
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 gradient-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full inline-flex items-center justify-center gap-2 gradient-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
-              <span>Create Account</span>
+              <span>{isSubmitting ? 'Creating Account...' : 'Create Account'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
