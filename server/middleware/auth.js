@@ -31,3 +31,19 @@ export async function requireAuth(req, res, next) {
     return next(error);
   }
 }
+
+/**
+ * Express middleware that ensures the authenticated user has the `admin` role.
+ * Must be used after `requireAuth`.
+ */
+export function requireAdmin(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ message: 'Authentication required.' });
+  }
+
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Access denied. Admin privileges are required.' });
+  }
+
+  return next();
+}
