@@ -501,7 +501,7 @@ export function AppProvider({ children }) {
   );
 
   const addEvent = useCallback(
-    (eventData) => {
+    async (eventData) => {
       const normalizedCode = normalizeEventCode(eventData.code);
       if (!normalizedCode) {
         showToast('Event code is required.', 'error');
@@ -520,16 +520,45 @@ export function AppProvider({ children }) {
       }
 
       const seats = Number(eventData.totalSeats) || 100;
-      const newEvent = {
+      const payload = {
         ...eventData,
         code: normalizedCode,
-        id: `evt-${Date.now()}`,
         price: Number(eventData.price) || 0,
         totalSeats: seats,
         availableSeats: seats,
         status: seats === 0 ? 'Sold Out' : eventData.status || 'Upcoming',
         featured: Boolean(eventData.featured),
         organizer: eventData.organizer || user?.name || 'PulseStage',
+      };
+
+      const token = localStorage.getItem('pulsestage_token');
+      if (token) {
+        try {
+          const response = await fetch('/api/events', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            showToast(data?.message || 'Failed to create event.', 'error');
+            return null;
+          }
+          const created = data.event || data;
+          setEvents((prev) => [created, ...prev]);
+          showToast(`Event "${created.name}" created successfully!`, 'success');
+          return created;
+        } catch {
+          // Fallback to local state if backend is unreachable
+        }
+      }
+
+      const newEvent = {
+        ...payload,
+        id: `evt-${Date.now()}`,
       };
       setEvents((prev) => [newEvent, ...prev]);
       showToast(`Event "${newEvent.name}" created successfully!`, 'success');

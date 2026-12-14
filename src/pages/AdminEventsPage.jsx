@@ -206,10 +206,10 @@ export default function AdminEventsPage() {
     return Object.keys(errors).length === 0;
   };
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-    const created = addEvent({
+    const created = await addEvent({
       ...formData,
       code: normalizeEventCode(formData.code),
       price: Number(formData.price),
